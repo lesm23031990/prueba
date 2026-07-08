@@ -1,8 +1,9 @@
-/* Variables CSS — Paleta basada en diseño Figma */
+/* Variables CSS — Paleta basada en diseño Figma Ceplan */
 :root {
-    --color-primario: #4A90D9;
-    --color-primario-hover: #357ABD;
-    --color-fondo: #F5F7FA;
+    --color-rojo-institucional: #9A1413;
+    --color-azul-boton: #70A1E5;
+    --color-azul-boton-hover: #5A8CD4;
+    --color-fondo: #F4F6F9;
     --color-texto: #333333;
     --color-error: #DC3545;
     --color-exito: #28A745;
@@ -29,7 +30,6 @@ body {
     font-family: var(--fuente-principal);
     background-color: var(--color-fondo);
     color: var(--color-texto);
-    margin-bottom: 60px;
 }
 
 /* --- Componentes de Login --- */
@@ -50,7 +50,7 @@ body {
 
 .login__input:focus {
     box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.25);
-    border-color: var(--color-primario);
+    border-color: var(--color-azul-boton);
 }
 
 .login__input.is-invalid {
@@ -64,8 +64,8 @@ body {
 }
 
 .login__boton {
-    background-color: var(--color-primario);
-    border-color: var(--color-primario);
+    background-color: var(--color-azul-boton);
+    border-color: var(--color-azul-boton);
     border-radius: var(--radio-borde);
     padding: 0.625rem 1rem;
     font-size: 1rem;
@@ -74,8 +74,8 @@ body {
 }
 
 .login__boton:hover {
-    background-color: var(--color-primario-hover);
-    border-color: var(--color-primario-hover);
+    background-color: var(--color-azul-boton-hover);
+    border-color: var(--color-azul-boton-hover);
     box-shadow: var(--sombra-caja-hover);
 }
 
@@ -106,7 +106,7 @@ body {
 .btn-link.nav-link:focus,
 .form-control:focus,
 .form-check-input:focus {
-    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--color-primario);
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--color-azul-boton);
 }
 
 /* --- Footer --- */
