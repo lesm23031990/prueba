@@ -1,0 +1,33 @@
+@model WelcomeViewModel
+
+@{
+    ViewData["Title"] = "Bienvenida";
+    Layout = "_LayoutWelcome";
+}
+
+<div class="row justify-content-center mx-0 w-100">
+    <div class="px-3 mx-auto" style="width: 100%; max-width: 460px;">
+        <div class="card border-0 shadow welcome__card">
+            <div class="card-body p-4 text-center d-flex flex-column align-items-center flex-grow-1">
+
+                <img src="~/img/icono-cohete.svg"
+                     alt="Cohete"
+                     class="welcome__icono mb-4"
+                     width="100"
+                     height="100" />
+
+                <h1 class="welcome__titulo">¡Bienvenida, @Model.Nombre!</h1>
+
+                <div class="flex-grow-1 d-flex flex-column justify-content-center" style="margin-bottom: 10px;">
+                    <p class="welcome__texto">Su cuenta en el aplicativo X está activada</p>
+                    <p class="welcome__texto">Ya puedes iniciar sesión</p>
+                </div>
+
+                <a asp-action="Login" class="btn welcome__boton w-100 fw-medium rounded-2 py-2 mt-auto">
+                    Iniciar Sesión
+                </a>
+
+            </div>
+        </div>
+    </div>
+</div>

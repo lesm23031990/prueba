@@ -68,6 +68,19 @@ body {
     background-repeat: no-repeat;
 }
 
+.main-content--welcome {
+    background-image: url('/img/bg-layout-1.png');
+    background-size: 100% auto;
+    background-position: bottom center;
+    background-repeat: no-repeat;
+    justify-content: center;
+}
+
+.main-content--login {
+    background-size: 100% auto;
+    background-position: bottom center;
+}
+
 .footer-institucional {
     height: 72px;
     flex-shrink: 0;
@@ -124,7 +137,6 @@ body {
 .login__card {
     background-color: #ffffff;
     border-radius: var(--radio-borde);
-    box-shadow: var(--sombra-caja);
     border: none;
 }
 
@@ -152,18 +164,15 @@ body {
 }
 
 .login__boton {
-    background-color: var(--color-azul-boton);
-    border-color: var(--color-azul-boton);
-    border-radius: var(--radio-borde);
-    padding: 0.625rem 1rem;
-    font-size: 1rem;
-    font-weight: 500;
-    transition: background-color var(--transicion-rapida), transform 0.1s ease, box-shadow var(--transicion-rapida);
+    background-color: #0156ac;
+    border-color: #0156ac;
+    color: #ffffff;
+    transition: background-color var(--transicion-rapida), transform 0.1s ease;
 }
 
 .login__boton:hover {
-    background-color: var(--color-azul-boton-hover);
-    border-color: var(--color-azul-boton-hover);
+    background-color: #01458a;
+    border-color: #01458a;
     box-shadow: var(--sombra-caja-hover);
 }
 
@@ -197,4 +206,49 @@ body {
 
 .footer {
     border-top: 1px solid #dee2e6;
+}
+
+.welcome__card {
+    min-height: 530px;
+}
+
+.welcome__icono {
+    width: 100px;
+    height: 100px;
+}
+
+.welcome__titulo {
+    font-family: 'Qanelas', 'Cabin', sans-serif;
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 28px;
+    letter-spacing: 0px;
+    color: #181A1C;
+    margin-bottom: 25px;
+}
+
+.welcome__texto {
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0px;
+    color: #000000;
+}
+
+.welcome__boton {
+    background-color: #0156ac;
+    border-color: #0156ac;
+    color: #ffffff;
+    transition: background-color var(--transicion-rapida), transform 0.1s ease;
+}
+
+.welcome__boton:hover {
+    background-color: #01458a;
+    border-color: #01458a;
+    box-shadow: var(--sombra-caja-hover);
+}
+
+.welcome__boton:active {
+    transform: scale(0.98);
 }

@@ -31,7 +31,7 @@ using (var scope = app.Services.CreateScope())
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     context.Database.Migrate();
 
-    if (!context.Usuarios.Any())
+    if (!context.Usuarios.Any(u => u.Email == "admin@demo.com"))
     {
         context.Usuarios.Add(new Usuario
         {
@@ -40,8 +40,20 @@ using (var scope = app.Services.CreateScope())
             Nombre = "Administrador",
             FechaCreacion = DateTime.UtcNow
         });
-        context.SaveChanges();
     }
+
+    if (!context.Usuarios.Any(u => u.Email == "july@demo.com"))
+    {
+        context.Usuarios.Add(new Usuario
+        {
+            Email = "july@demo.com",
+            PasswordHash = AuthService.HashearPassword("July123"),
+            Nombre = "July",
+            FechaCreacion = DateTime.UtcNow
+        });
+    }
+
+    context.SaveChanges();
 }
 
 if (!app.Environment.IsDevelopment())
