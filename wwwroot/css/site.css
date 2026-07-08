@@ -420,6 +420,10 @@ body {
    Session Expiry Modal
    ============================================================ */
 
+.session-expiry-modal-dialog {
+    max-width: 700px;
+}
+
 .session-expiry-modal {
     border: none;
     border-radius: 12px;
@@ -427,37 +431,60 @@ body {
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
 }
 
-.session-expiry-modal__icon {
+.session-expiry-modal__inner {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 28px 28px 8px;
+}
+
+.session-expiry-modal__icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: flex-start;
     justify-content: center;
-    padding: 28px 24px 8px;
-    color: var(--color-rojo-institucional);
+    padding-top: 2px;
 }
 
-.session-expiry-modal__body {
-    padding: 16px 28px 8px;
-    text-align: center;
+.session-expiry-modal__content {
+    flex: 1;
+    min-width: 0;
 }
 
-.session-expiry-modal__text {
-    font-family: var(--fuente-principal);
-    font-size: 1rem;
-    color: var(--color-texto);
+.session-expiry-modal__title {
+    font-family: 'Qanelas', 'Cabin', var(--fuente-principal);
+    font-weight: 600;
+    font-style: normal;
+    font-size: 20px;
+    line-height: 28px;
+    letter-spacing: 0px;
+    color: #181A1C;
+    margin: 0 0 8px;
+}
+
+.session-expiry-modal__description {
+    font-family: 'Qanelas', 'Cabin', var(--fuente-principal);
+    font-weight: 400;
+    font-style: normal;
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: 0px;
+    color: #495057;
     margin: 0;
-    line-height: 1.6;
 }
 
-.session-expiry-modal__text strong {
+.session-expiry-modal__description strong {
     color: var(--color-rojo-institucional);
-    font-weight: 700;
-    font-size: 1.15rem;
+    font-weight: 600;
+    font-size: 16px;
 }
 
 .session-expiry-modal__footer {
     display: flex;
-    justify-content: center;
+    justify-content: flex-end;
     padding: 20px 28px 28px;
+    border-top: 1px solid #e9ecef;
+    margin: 0 0 0;
 }
 
 .session-expiry-modal__btn {
@@ -476,13 +503,13 @@ body {
 }
 
 .session-expiry-modal__btn--extend {
-    background-color: #0156ac;
-    border-color: #0156ac;
-    color: #ffffff;
+    background-color: #FFB10F;
+    border-color: #FFB10F;
+    color: #181A1C;
 }
 
 .session-expiry-modal__btn--extend:hover {
-    background-color: #01458a;
+    background-color: #e6a00e;
     box-shadow: var(--sombra-caja-hover);
 }
 
@@ -869,5 +896,93 @@ body {
     .profile-form__row {
         grid-template-columns: 1fr 1fr;
         gap: 16px 20px;
+    }
+}
+
+/* ============================================================
+   Session Expired Toast (Bootstrap toast – bottom right)
+   ============================================================ */
+
+.session-expired-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 1055;
+    width: 484px;
+    max-width: calc(100% - 48px);
+    background: #DFEDFF;
+    border-width: 1px 1px 1px 6px;
+    border-style: solid;
+    border-color: #0156AC;
+    border-radius: 6px;
+    overflow: hidden;
+     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.session-expired-toast__inner {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 20px 12px;
+}
+
+.session-expired-toast__icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-top: 0;
+}
+
+.session-expired-toast__text {
+    font-family: 'Qanelas', 'Cabin', var(--fuente-principal);
+    font-weight: 500;
+    font-style: normal;
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: 0px;
+    color: #181A1C;
+    margin: 0;
+    padding: 0;
+    flex: 1;
+}
+
+.session-expired-toast__close {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    font-size: 20px;
+    line-height: 1;
+    color: #6c757d;
+    cursor: pointer;
+    padding: 0 0 0 8px;
+}
+
+.session-expired-toast__close:hover {
+    color: #181A1C;
+}
+
+.session-expired-toast__progress {
+    height: 4px;
+    width: 100%;
+    background-color: rgba(1, 86, 172, 0.12);
+}
+
+.session-expired-toast__progress-bar {
+    height: 100%;
+    width: 100%;
+    background-color: #0156AC;
+    transform-origin: right center;
+    animation: toastProgressShrink 8s linear forwards;
+}
+
+@keyframes toastProgressShrink {
+    0% {
+        width: 100%;
+    }
+    100% {
+        width: 0%;
     }
 }

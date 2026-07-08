@@ -1,20 +1,20 @@
 <div class="modal fade" id="sessionExpiryModal" tabindex="-1" aria-labelledby="sessionExpiryModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered session-expiry-modal-dialog">
         <div class="modal-content session-expiry-modal">
-            <div class="session-expiry-modal__icon">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10" />
-                    <polyline points="12 6 12 12 16 14" />
-                </svg>
-            </div>
-            <div class="session-expiry-modal__body">
-                <p class="session-expiry-modal__text" id="sessionExpiryText">
-                    Por seguridad, su sesión expirará en <strong id="sessionCountdown">60</strong> segundos...
-                </p>
+            <div class="session-expiry-modal__inner">
+                <div class="session-expiry-modal__icon">
+                    <img src="~/img/icono-alert-s.svg" alt="Alerta" width="48" height="48" />
+                </div>
+                <div class="session-expiry-modal__content">
+                    <p class="session-expiry-modal__title">Su sesión esta a punto de expirar</p>
+                    <p class="session-expiry-modal__description">
+                        Por seguridad, su sesión expirará en <strong id="sessionCountdown">60</strong> segundos. Para continuar, seleccione &ldquo;Extender Sesion&rdquo;
+                    </p>
+                </div>
             </div>
             <div class="session-expiry-modal__footer">
                 <button type="button" class="session-expiry-modal__btn session-expiry-modal__btn--extend" id="btnExtendSession">
-                    Extender sesión
+                    Extender Sesion
                 </button>
             </div>
         </div>

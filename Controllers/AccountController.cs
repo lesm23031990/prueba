@@ -49,8 +49,13 @@ public class AccountController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Login()
+    public async Task<IActionResult> Login(string? expired)
     {
+        if (!string.IsNullOrEmpty(expired))
+        {
+            ViewData["SessionExpired"] = true;
+        }
+
         if (User.Identity?.IsAuthenticated == true)
         {
             return RedirectToAction("Perfil", "Home");

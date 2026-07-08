@@ -1,80 +1,171 @@
-const SessionTimer = (function () {
+var SessionTimer = (function () {
     'use strict';
 
-    const INACTIVITY_LIMIT_SECONDS = 15 * 60;
-    const WARNING_BEFORE_SECONDS = 60;
+    var INACTIVITY_LIMIT_SECONDS = 60;
+    var WARNING_BEFORE_SECONDS = 30;
 
-    let inactivityTimeout = null;
-    let countdownInterval = null;
-    let countdownSeconds = 0;
-    let modalInstance = null;
-    let isActive = true;
+    var LOGOUT_URL = '/Account/Logout';
+    var EXTEND_URL = '/Account/ExtenderSesion';
+    var LOGIN_URL = '/Account/Login?expired=true';
 
-    const ACTIVITY_EVENTS = ['mousedown', 'mousemove', 'keydown', 'scroll', 'touchstart', 'click'];
+    var MODAL_ID = 'sessionExpiryModal';
+    var COUNTDOWN_ID = 'sessionCountdown';
+    var EXTEND_BTN_ID = 'btnExtendSession';
+
+    var TOAST_ID = 'sessionExpiredToast';
+    var TOAST_COUNTDOWN_ID = 'sessionToastCountdown';
+    var TOAST_PROGRESS_ID = 'sessionToastProgressBar';
+
+    var lastActivity = Date.now();
+    var inactivityCheckInterval = null;
+    var countdownInterval = null;
+    var modalInstance = null;
+    var isWarningActive = false;
+    var isActive = false;
+
+    var ACTIVITY_EVENTS = ['mousedown', 'mousemove', 'keydown', 'scroll', 'touchstart', 'click'];
+
+    function updateLastActivity() {
+        lastActivity = Date.now();
+    }
+
+    function getInactivitySeconds() {
+        return Math.floor((Date.now() - lastActivity) / 1000);
+    }
 
     function handleActivity() {
         if (!isActive) return;
-        resetInactivityTimer();
+
+        if (isWarningActive) return;
+
+        updateLastActivity();
     }
 
-    function resetInactivityTimer() {
-        clearTimeout(inactivityTimeout);
-        hideWarning();
+    function startInactivityCheck() {
+        stopInactivityCheck();
 
-        if (!isActive) return;
+        inactivityCheckInterval = setInterval(function () {
+            if (!isActive) {
+                stopInactivityCheck();
+                return;
+            }
 
-        const warningDelayMs = (INACTIVITY_LIMIT_SECONDS - WARNING_BEFORE_SECONDS) * 1000;
-        inactivityTimeout = setTimeout(showWarning, warningDelayMs);
+            var elapsed = getInactivitySeconds();
+            var warningThreshold = INACTIVITY_LIMIT_SECONDS - WARNING_BEFORE_SECONDS;
+
+            if (elapsed >= INACTIVITY_LIMIT_SECONDS) {
+                stopInactivityCheck();
+                performLogout();
+            } else if (elapsed >= warningThreshold && !isWarningActive) {
+                showWarning();
+            }
+        }, 500);
+    }
+
+    function stopInactivityCheck() {
+        if (inactivityCheckInterval !== null) {
+            clearInterval(inactivityCheckInterval);
+            inactivityCheckInterval = null;
+        }
     }
 
     function showWarning() {
-        countdownSeconds = WARNING_BEFORE_SECONDS;
-        updateCountdownDisplay();
+        if (isWarningActive) return;
 
-        const modalEl = document.getElementById('sessionExpiryModal');
+        var modalEl = document.getElementById(MODAL_ID);
         if (!modalEl) return;
 
-        modalInstance = new bootstrap.Modal(modalEl, { backdrop: 'static', keyboard: false });
+        var elapsed = getInactivitySeconds();
+        var remaining = INACTIVITY_LIMIT_SECONDS - elapsed;
+
+        var countdownSeconds = Math.min(remaining, WARNING_BEFORE_SECONDS);
+        updateCountdownDisplay(countdownSeconds);
+
+        if (!modalInstance) {
+            modalInstance = new bootstrap.Modal(modalEl, { backdrop: 'static', keyboard: false });
+        }
+
         modalInstance.show();
+        isWarningActive = true;
+
+        showToast();
+
+        modalEl.addEventListener('hidden.bs.modal', onModalHidden);
 
         countdownInterval = setInterval(function () {
             countdownSeconds--;
-            updateCountdownDisplay();
+            updateCountdownDisplay(countdownSeconds);
 
             if (countdownSeconds <= 0) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
                 performLogout();
             }
         }, 1000);
     }
 
-    function updateCountdownDisplay() {
-        const el = document.getElementById('sessionCountdown');
-        if (el) {
-            el.textContent = countdownSeconds;
-        }
+    function updateCountdownDisplay(seconds) {
+        var val = seconds >= 0 ? seconds : 0;
+        var elMod = document.getElementById(COUNTDOWN_ID);
+        if (elMod) elMod.textContent = val;
+        var elToast = document.getElementById(TOAST_COUNTDOWN_ID);
+        if (elToast) elToast.textContent = val;
     }
 
     function hideWarning() {
+        isWarningActive = false;
+
         if (countdownInterval !== null) {
             clearInterval(countdownInterval);
             countdownInterval = null;
         }
 
+        hideToast();
+
         if (modalInstance) {
+            var modalEl = document.getElementById(MODAL_ID);
+            if (modalEl) {
+                modalEl.removeEventListener('hidden.bs.modal', onModalHidden);
+            }
             modalInstance.hide();
-            modalInstance = null;
         }
     }
 
+    function showToast() {
+        var toastEl = document.getElementById(TOAST_ID);
+        if (!toastEl) return;
+
+        toastEl.style.display = 'block';
+
+        var progressBar = document.getElementById(TOAST_PROGRESS_ID);
+        if (progressBar) {
+            progressBar.style.animation = 'none';
+            progressBar.offsetHeight;
+            progressBar.style.animation = '';
+        }
+    }
+
+    function hideToast() {
+        var toastEl = document.getElementById(TOAST_ID);
+        if (toastEl) {
+            toastEl.style.display = 'none';
+        }
+    }
+
+    function onModalHidden() {
+        if (!isWarningActive) return;
+        isWarningActive = false;
+    }
+
     function getAntiForgeryToken() {
-        const tokenEl = document.querySelector('input[name="__RequestVerificationToken"]');
+        var tokenEl = document.querySelector('input[name="__RequestVerificationToken"]');
         return tokenEl ? tokenEl.value : '';
     }
 
     function extendSession() {
-        const token = getAntiForgeryToken();
+        var token = getAntiForgeryToken();
 
-        fetch('/Account/ExtenderSesion', {
+        fetch(EXTEND_URL, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
@@ -83,13 +174,14 @@ const SessionTimer = (function () {
             body: '__RequestVerificationToken=' + encodeURIComponent(token)
         })
             .then(function (res) {
-                if (!res.ok) throw new Error('Sesión no renovada');
+                if (!res.ok) throw new Error('Session not renewed');
                 return res.json();
             })
             .then(function (data) {
                 if (data.exito) {
+                    lastActivity = Date.now();
                     hideWarning();
-                    resetInactivityTimer();
+                    startInactivityCheck();
                 } else {
                     performLogout();
                 }
@@ -100,15 +192,14 @@ const SessionTimer = (function () {
     }
 
     function performLogout() {
+        stopInactivityCheck();
         hideWarning();
-        clearTimeout(inactivityTimeout);
+        removeEventListeners();
         isActive = false;
 
-        removeEventListeners();
+        var token = getAntiForgeryToken();
 
-        const token = getAntiForgeryToken();
-
-        fetch('/Account/Logout', {
+        fetch(LOGOUT_URL, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
@@ -117,47 +208,76 @@ const SessionTimer = (function () {
             body: '__RequestVerificationToken=' + encodeURIComponent(token)
         })
             .finally(function () {
-                window.location.href = '/Account/Login';
+                window.location.href = LOGIN_URL;
             });
     }
 
-    function addEventListeners() {
-        ACTIVITY_EVENTS.forEach(function (evt) {
-            document.addEventListener(evt, handleActivity, { passive: true });
-        });
+    function handleVisibilityChange() {
+        if (!isActive) return;
 
-        const btnExtend = document.getElementById('btnExtendSession');
+        if (document.hidden) {
+            stopInactivityCheck();
+        } else {
+            var elapsed = getInactivitySeconds();
+            if (elapsed >= INACTIVITY_LIMIT_SECONDS) {
+                performLogout();
+            } else {
+                updateLastActivity();
+                if (isWarningActive) {
+                    hideWarning();
+                }
+                startInactivityCheck();
+            }
+        }
+    }
+
+    function addEventListeners() {
+        var i;
+        for (i = 0; i < ACTIVITY_EVENTS.length; i++) {
+            document.addEventListener(ACTIVITY_EVENTS[i], handleActivity, { passive: true });
+        }
+
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+
+        var btnExtend = document.getElementById(EXTEND_BTN_ID);
         if (btnExtend) {
             btnExtend.addEventListener('click', extendSession);
         }
     }
 
     function removeEventListeners() {
-        ACTIVITY_EVENTS.forEach(function (evt) {
-            document.removeEventListener(evt, handleActivity);
-        });
+        var i;
+        for (i = 0; i < ACTIVITY_EVENTS.length; i++) {
+            document.removeEventListener(ACTIVITY_EVENTS[i], handleActivity);
+        }
 
-        const btnExtend = document.getElementById('btnExtendSession');
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+
+        var btnExtend = document.getElementById(EXTEND_BTN_ID);
         if (btnExtend) {
             btnExtend.removeEventListener('click', extendSession);
         }
     }
 
     function init() {
+        if (isActive) return;
+
+        isActive = true;
+        lastActivity = Date.now();
         addEventListeners();
-        resetInactivityTimer();
+        startInactivityCheck();
     }
 
     function destroy() {
+        stopInactivityCheck();
         hideWarning();
-        clearTimeout(inactivityTimeout);
-        isActive = false;
         removeEventListeners();
+        isActive = false;
     }
 
     return {
         init: init,
         destroy: destroy,
-        reset: resetInactivityTimer
+        extendSession: extendSession
     };
 })();
