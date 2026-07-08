@@ -132,10 +132,26 @@ var SessionTimer = (function () {
     }
 
     function showToast() {
-        var toastEl = document.getElementById(TOAST_ID);
-        if (!toastEl) return;
+        var toast = document.getElementById(TOAST_ID);
+        if (!toast) return;
 
-        toastEl.style.display = 'block';
+        toast.style.cssText = [
+            'display:block',
+            'position:fixed',
+            'top:auto',
+            'bottom:24px',
+            'right:24px',
+            'z-index:99999',
+            'width:500px',
+            'max-width:calc(100% - 48px)',
+            'background:#DFEDFF',
+            'border-width:1px 1px 6px 6px',
+            'border-style:solid',
+            'border-color:#0156AC',
+            'border-radius:6px',
+            'overflow:hidden',
+            'box-shadow:0 6px 24px rgba(0,0,0,0.15)'
+        ].join(';');
 
         var progressBar = document.getElementById(TOAST_PROGRESS_ID);
         if (progressBar) {
@@ -146,10 +162,11 @@ var SessionTimer = (function () {
     }
 
     function hideToast() {
-        var toastEl = document.getElementById(TOAST_ID);
-        if (toastEl) {
-            toastEl.style.display = 'none';
-        }
+        var toast = document.getElementById(TOAST_ID);
+        if (!toast) return;
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(function () { toast.style.display = 'none'; }, 300);
     }
 
     function onModalHidden() {

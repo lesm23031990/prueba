@@ -905,25 +905,26 @@ body {
 
 .session-expired-toast {
     position: fixed;
+    top: auto;
     bottom: 24px;
     right: 24px;
-    z-index: 1055;
-    width: 484px;
+    z-index: 99999;
+    width: 500px;
     max-width: calc(100% - 48px);
     background: #DFEDFF;
-    border-width: 1px 1px 1px 6px;
+    border-width: 1px 1px 6px 6px;
     border-style: solid;
     border-color: #0156AC;
     border-radius: 6px;
     overflow: hidden;
-     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
 }
 
 .session-expired-toast__inner {
     display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 16px 20px 12px;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 36px 14px 16px;
 }
 
 .session-expired-toast__icon {
@@ -933,7 +934,7 @@ body {
     justify-content: center;
     width: 20px;
     height: 20px;
-    margin-top: 0;
+    margin-right: 4px;
 }
 
 .session-expired-toast__text {
@@ -947,17 +948,25 @@ body {
     margin: 0;
     padding: 0;
     flex: 1;
+    min-width: 0;
 }
 
 .session-expired-toast__close {
-    flex-shrink: 0;
+    position: absolute;
+    top: 10px;
+    right: 12px;
     background: none;
     border: none;
-    font-size: 20px;
+    font-size: 18px;
     line-height: 1;
     color: #6c757d;
     cursor: pointer;
-    padding: 0 0 0 8px;
+    padding: 0;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .session-expired-toast__close:hover {
@@ -975,7 +984,7 @@ body {
     width: 100%;
     background-color: #0156AC;
     transform-origin: right center;
-    animation: toastProgressShrink 8s linear forwards;
+    animation: toastProgressShrink 5s linear forwards;
 }
 
 @keyframes toastProgressShrink {

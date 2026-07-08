@@ -1,16 +1,63 @@
-<div id="sessionExpiredToast" class="session-expired-toast" role="alert" aria-live="assertive" aria-atomic="true" style="display:none">
-    <div class="session-expired-toast__inner">
-        <div class="session-expired-toast__icon">
+<div id="sessionExpiredToast" class="session-expired-toast" role="alert" aria-live="assertive" style="display:none">
+    <div style="display:flex;align-items:center;gap:10px;padding:16px 36px 14px 16px">
+        <div style="flex-shrink:0;display:flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:4px">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M10 0C4.47656 0 0 4.47656 0 10C0 15.5234 4.47656 20 10 20C15.5234 20 20 15.5234 20 10C20 4.47656 15.5234 0 10 0ZM10 5C10.6902 5 11.25 5.55977 11.25 6.25C11.25 6.94023 10.6902 7.5 10 7.5C9.30977 7.5 8.75 6.94141 8.75 6.25C8.75 5.55859 9.30859 5 10 5ZM11.5625 15H8.4375C7.92188 15 7.5 14.582 7.5 14.0625C7.5 13.543 7.91992 13.125 8.4375 13.125H9.0625V10.625H8.75C8.23242 10.625 7.8125 10.2051 7.8125 9.6875C7.8125 9.16992 8.23438 8.75 8.75 8.75H10C10.5176 8.75 10.9375 9.16992 10.9375 9.6875V13.125H11.5625C12.0801 13.125 12.5 13.5449 12.5 14.0625C12.5 14.5801 12.082 15 11.5625 15Z" fill="#0156AC"/>
             </svg>
         </div>
-        <p class="session-expired-toast__text" id="sessionToastText">
+        <p id="sessionToastText" style="font-family:Qanelas,Cabin,sans-serif;font-weight:500;font-size:16px;line-height:24px;letter-spacing:0;color:#181A1C;margin:0;padding:0;flex:1;min-width:0">
             Por seguridad, su sesión expirará en <strong id="sessionToastCountdown">60</strong> segundos...
         </p>
-        <button type="button" class="session-expired-toast__close" id="sessionToastClose" aria-label="Cerrar">&times;</button>
     </div>
-    <div class="session-expired-toast__progress">
-        <div class="session-expired-toast__progress-bar" id="sessionToastProgressBar"></div>
+    <button type="button" id="sessionToastClose" aria-label="Cerrar" style="position:absolute;top:10px;right:12px;background:none;border:none;font-size:18px;line-height:1;color:#6c757d;cursor:pointer;padding:0;width:20px;height:20px;display:flex;align-items:center;justify-content:center">&times;</button>
+    <div style="height:4px;width:100%;background-color:rgba(1,86,172,0.12)">
+        <div id="sessionToastProgressBar" style="height:100%;width:100%;background-color:#0156AC;transform-origin:right center;animation:toastProgressShrink 5s linear forwards"></div>
     </div>
 </div>
+
+@if (ViewData["SessionExpired"] as bool? == true)
+{
+<script>
+(function () {
+    var toast = document.getElementById('sessionExpiredToast');
+    var text = document.getElementById('sessionToastText');
+    var bar = document.getElementById('sessionToastProgressBar');
+    var close = document.getElementById('sessionToastClose');
+    if (!toast || !bar) return;
+
+    toast.style.cssText = [
+        'display:block',
+        'position:fixed',
+        'top:auto',
+        'bottom:24px',
+        'right:24px',
+        'z-index:99999',
+        'width:500px',
+        'max-width:calc(100% - 48px)',
+        'background:#DFEDFF',
+        'border-width:1px 1px 6px 6px',
+        'border-style:solid',
+        'border-color:#0156AC',
+        'border-radius:6px',
+        'overflow:hidden',
+        'box-shadow:0 6px 24px rgba(0,0,0,0.15)'
+    ].join(';');
+
+    text.innerHTML = 'Su sesión ha expirado debido a inactividad. Por favor, inicie sesión nuevamente.';
+
+    if (close) {
+        close.addEventListener('click', function () {
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.3s ease';
+            setTimeout(function () { toast.style.display = 'none'; }, 300);
+        });
+    }
+
+    bar.addEventListener('animationend', function () {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(function () { toast.style.display = 'none'; }, 300);
+    });
+})();
+</script>
+}

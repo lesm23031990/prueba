@@ -46,35 +46,6 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
 
-    @if (ViewData["SessionExpired"] as bool? == true)
-    {
-    <script>
-        (function () {
-            var toastEl = document.getElementById('sessionExpiredToast');
-            var toastText = document.getElementById('sessionToastText');
-            var progressBar = document.getElementById('sessionToastProgressBar');
-            var closeBtn = document.getElementById('sessionToastClose');
-            if (!toastEl || !progressBar) return;
-
-            if (toastText) {
-                toastText.innerHTML = 'Su sesión ha expirado debido a inactividad. Por favor, inicie sesión nuevamente.';
-            }
-
-            toastEl.style.display = 'block';
-
-            if (closeBtn) {
-                closeBtn.addEventListener('click', function () {
-                    toastEl.style.display = 'none';
-                });
-            }
-
-            progressBar.addEventListener('animationend', function () {
-                toastEl.style.display = 'none';
-            });
-        })();
-    </script>
-    }
-
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
