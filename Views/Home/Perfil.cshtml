@@ -1,0 +1,179 @@
+@{
+    ViewData["Title"] = "Perfil de Usuario";
+}
+
+@section PageHeader {
+    <nav class="profile__breadcrumb" aria-label="breadcrumb">
+        <span class="profile__breadcrumb-item">Perfil de Usuario</span>
+    </nav>
+
+    <h2 class="profile__title">Perfil de Usuario</h2>
+}
+
+<div class="profile">
+    <div class="profile__header">
+        <div class="profile__avatar">
+            <img src="~/img/user-placeholder.svg" alt="Avatar" />
+        </div>
+        <div class="profile__info">
+            <div class="profile__name-row">
+                <h1 class="profile__name">Mendoza Quispe, July Camila</h1>
+                <span class="profile__status-badge profile__status-badge--active">Activo</span>
+            </div>
+            <p class="profile__role">Administrador de Recursos</p>
+            <p class="profile__department">011 Ministerio de Salud</p>
+        </div>
+    </div>
+
+    <div class="profile__tabs">
+        <button class="profile__tab profile__tab--active" data-tab="tab-basic" type="button">Información básica</button>
+        <button class="profile__tab" data-tab="tab-responsabilities" type="button">Responsabilidades</button>
+        <button class="profile__tab" data-tab="tab-history" type="button">Historial de responsabilidades</button>
+    </div>
+
+    <div class="profile__body">
+        <div class="profile__tab-panel profile__tab-panel--active" id="tab-basic">
+            <form class="profile-form" autocomplete="off" novalidate>
+                <div class="profile-form__row">
+                    <div class="profile-form__group">
+                        <label class="profile-form__label">Nombres</label>
+                        <div class="profile-form__field">
+                            <input type="text" class="profile-form__input" value="July Camila" readonly />
+                        </div>
+                    </div>
+                    <div class="profile-form__group">
+                        <label class="profile-form__label">Primer Apellido</label>
+                        <div class="profile-form__field">
+                            <input type="text" class="profile-form__input" value="Mendoza" readonly />
+                        </div>
+                    </div>
+                    <div class="profile-form__group">
+                        <label class="profile-form__label">Segundo Apellido</label>
+                        <div class="profile-form__field">
+                            <input type="text" class="profile-form__input" value="Quispe" readonly />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-form__row">
+                    <div class="profile-form__group">
+                        <label class="profile-form__label">Tipo de Documento</label>
+                        <div class="profile-form__field">
+                            <input type="text" class="profile-form__input" value="DNI" readonly />
+                        </div>
+                    </div>
+                    <div class="profile-form__group">
+                        <label class="profile-form__label">N° de Documento</label>
+                        <div class="profile-form__field">
+                            <input type="text" class="profile-form__input" value="07079879" readonly />
+                        </div>
+                    </div>
+                    <div class="profile-form__group">
+                        <label class="profile-form__label">Fecha de nacimiento</label>
+                        <div class="profile-form__field">
+                            <input type="text" class="profile-form__input" value="15 / 04 / 1944" readonly />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-form__row">
+                    <div class="profile-form__group">
+                        <label class="profile-form__label">Nacionalidad</label>
+                        <div class="profile-form__field">
+                            <input type="text" class="profile-form__input" value="Peruana" readonly />
+                        </div>
+                    </div>
+                    <div class="profile-form__group">
+                        <label class="profile-form__label">Sexo</label>
+                        <div class="profile-form__field">
+                            <input type="text" class="profile-form__input" value="Femenino" readonly />
+                        </div>
+                    </div>
+                    <div class="profile-form__group">
+                        <label class="profile-form__label">Correo electrónico principal</label>
+                        <div class="profile-form__field profile-form__field--editable">
+                            <input type="email" class="profile-form__input profile-form__input--editable" value="test@minsa.gob.pe" data-validate="email" readonly />
+                            <button type="button" class="profile-form__edit-btn" title="Editar correo electrónico">
+                                <img src="~/img/icono-pencil.svg" alt="Editar" width="18" height="18" />
+                            </button>
+                        </div>
+                        <span class="profile-form__feedback"></span>
+                    </div>
+                </div>
+
+                <div class="profile-form__row">
+                    <div class="profile-form__group">
+                        <label class="profile-form__label">Correo electrónico secundario</label>
+                        <div class="profile-form__field profile-form__field--editable">
+                            <input type="email" class="profile-form__input profile-form__input--editable" placeholder="Ingrese correo secundario" data-validate="email" />
+                            <button type="button" class="profile-form__edit-btn" title="Editar correo secundario">
+                                <img src="~/img/icono-pencil.svg" alt="Editar" width="18" height="18" />
+                            </button>
+                        </div>
+                        <span class="profile-form__feedback"></span>
+                    </div>
+                    <div class="profile-form__group">
+                        <label class="profile-form__label">Teléfono Móvil</label>
+                        <div class="profile-form__field profile-form__field--editable">
+                            <input type="tel" class="profile-form__input profile-form__input--editable" value="+51 999 999 999" data-validate="telefono" readonly />
+                            <button type="button" class="profile-form__edit-btn" title="Editar teléfono móvil">
+                                <img src="~/img/icono-pencil.svg" alt="Editar" width="18" height="18" />
+                            </button>
+                        </div>
+                        <span class="profile-form__feedback"></span>
+                    </div>
+                    <div class="profile-form__group">
+                        <label class="profile-form__label">Teléfono secundario</label>
+                        <div class="profile-form__field profile-form__field--dual">
+                            <select class="profile-form__select">
+                                <option value="" disabled>Seleccionar</option>
+                                <option value="PE" selected>PE</option>
+                                <option value="CL">CL</option>
+                                <option value="CO">CO</option>
+                                <option value="AR">AR</option>
+                            </select>
+                            <div class="profile-form__field profile-form__field--editable profile-form__field--grow">
+                                <input type="tel" class="profile-form__input profile-form__input--editable" placeholder="Número telefónico" data-validate="telefono" />
+                                <button type="button" class="profile-form__edit-btn" title="Editar teléfono secundario">
+                                    <img src="~/img/icono-pencil.svg" alt="Editar" width="18" height="18" />
+                                </button>
+                            </div>
+                        </div>
+                        <span class="profile-form__feedback"></span>
+                    </div>
+                </div>
+
+                <div class="profile-form__row">
+                    <div class="profile-form__group">
+                        <label class="profile-form__label">Tipo de Contratación</label>
+                        <div class="profile-form__field">
+                            <input type="text" class="profile-form__input" value="CAS" readonly />
+                        </div>
+                    </div>
+                    <div class="profile-form__group">
+                        <label class="profile-form__label">Fecha de contratación</label>
+                        <div class="profile-form__field">
+                            <input type="text" class="profile-form__input" value="09 / 03 / 2015" readonly />
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="profile__tab-panel" id="tab-responsabilities">
+            <div class="profile__placeholder">
+                <p class="profile__placeholder-text">Contenido de Responsabilidades</p>
+            </div>
+        </div>
+
+        <div class="profile__tab-panel" id="tab-history">
+            <div class="profile__placeholder">
+                <p class="profile__placeholder-text">Contenido de Historial de responsabilidades</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/profile.js" asp-append-version="true"></script>
+}

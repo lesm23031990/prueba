@@ -1,0 +1,22 @@
+<div class="modal fade" id="sessionExpiryModal" tabindex="-1" aria-labelledby="sessionExpiryModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content session-expiry-modal">
+            <div class="session-expiry-modal__icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                </svg>
+            </div>
+            <div class="session-expiry-modal__body">
+                <p class="session-expiry-modal__text" id="sessionExpiryText">
+                    Por seguridad, su sesión expirará en <strong id="sessionCountdown">60</strong> segundos...
+                </p>
+            </div>
+            <div class="session-expiry-modal__footer">
+                <button type="button" class="session-expiry-modal__btn session-expiry-modal__btn--extend" id="btnExtendSession">
+                    Extender sesión
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

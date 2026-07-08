@@ -30,7 +30,7 @@ public class AccountController : Controller
     {
         if (User.Identity?.IsAuthenticated == true)
         {
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Perfil", "Home");
         }
 
         var usuario = await _context.Usuarios.FindAsync(id);
@@ -53,7 +53,7 @@ public class AccountController : Controller
     {
         if (User.Identity?.IsAuthenticated == true)
         {
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Perfil", "Home");
         }
 
         var dniBloqueado = HttpContext.Session.GetString("DniBloqueado");
@@ -153,7 +153,7 @@ public class AccountController : Controller
                     });
 
                 _logger.LogInformation("Inicio de sesión exitoso para DNI {Dni}", modelo.Usuario);
-                return RedirectToAction("Index", "Home");
+return RedirectToAction("Perfil", "Home");
             }
 
             intentos++;
@@ -210,6 +210,37 @@ public class AccountController : Controller
         }
 
         return View();
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize]
+    public async Task<IActionResult> ExtenderSesion()
+    {
+        var authResult = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        if (!authResult.Succeeded || authResult.Principal == null)
+        {
+            return Unauthorized();
+        }
+
+        var principal = authResult.Principal;
+        var identity = principal.Identity as ClaimsIdentity;
+
+        if (identity == null || !identity.IsAuthenticated)
+        {
+            return Unauthorized();
+        }
+
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            principal,
+            new AuthenticationProperties
+            {
+                IsPersistent = false,
+                ExpiresUtc = DateTime.UtcNow.AddDays(1)
+            });
+
+        return Json(new { exito = true });
     }
 
     [HttpPost]
