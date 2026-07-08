@@ -1,0 +1,44 @@
+TECH STACK
+- ASP.NET Core MVC (.NET 10)
+- Bootstrap 5 (cdn o libman)
+- JavaScript (vanilla, sin frameworks)
+- SQL Server (Entity Framework Core)
+- Autenticación: ASP.NET Core Identity
+
+FILE STRUCTURE
+/Controllers    -> Controladores (sufijo Controller)
+/Models         -> ViewModels y entidades
+/Views          -> Vistas Razor organizadas por controlador
+/Views/Shared   -> Layouts, partials, _ViewStart, _ViewImports
+/wwwroot        -> Archivos estáticos (css, js, images)
+/wwwroot/css    -> Estilos personalizados
+/wwwroot/js     -> Scripts personalizados
+/Data           -> DbContext, Migrations, Seeds
+/Services       -> Lógica de negocio reutilizable
+
+CODING RULES
+- C#: Usar nullable habilitado, implicit usings, nombres en inglés
+- Vistas: Usar etiquetas auxiliares tag helpers, Layout compartido
+- Bootstrap 5: Usar utility classes, grid system, componentes nativos
+- JavaScript: Modular (IIFE o módulos ES6), evitar jQuery si no es necesario
+- SQL: Usar EF Core con Fluent API, migraciones
+- CSS: BEM naming, variables CSS, mobile-first responsive
+- NO agregar comentarios a menos que sean necesarios para entender lógica compleja
+- Seguir convenciones de Microsoft para naming en C#
+- Las vistas Razor deben ser legibles, con sangría consistente
+
+UI FIDELITY (ALTA)
+- Diseño responsive (mobile-first)
+- Tipografía: usar Bootstrap defaults o Google Fonts
+- Paleta de colores definida en variables CSS
+- Animaciones sutiles con CSS transitions
+- Validación de formularios del lado cliente con Bootstrap + JS
+- Estados: loading, empty, error, success
+- Componentes reutilizables como partial views
+
+AUTHENTICATION
+- ASP.NET Core Identity con SQL Server
+- Login, registro, recuperación de contraseña
+- Roles: Admin, User
+- Proteger rutas con [Authorize]
+- Layout diferenciado para usuarios autenticados vs no autenticados
