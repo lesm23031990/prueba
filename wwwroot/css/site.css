@@ -1,9 +1,8 @@
-/* Variables CSS — Paleta basada en diseño Figma Ceplan */
 :root {
     --color-rojo-institucional: #9A1413;
     --color-azul-boton: #70A1E5;
     --color-azul-boton-hover: #5A8CD4;
-    --color-fondo: #F4F6F9;
+    --color-fondo-global: #f8f8f8;
     --color-texto: #333333;
     --color-error: #DC3545;
     --color-exito: #28A745;
@@ -28,13 +27,102 @@ html {
 
 body {
     font-family: var(--fuente-principal);
-    background-color: var(--color-fondo);
+    background-color: var(--color-fondo-global);
     color: var(--color-texto);
+    margin: 0;
 }
 
-/* --- Componentes de Login --- */
+.layout-wrapper {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: #f8f8f8;
+}
+
+.header-institucional {
+    height: 72px;
+    background-color: var(--color-rojo-institucional);
+    flex-shrink: 0;
+}
+
+.header-institucional a,
+.header-institucional span {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.header-institucional .logo-ceplan {
+    height: 40px;
+}
+
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--color-fondo-global);
+    background-image: url('/img/bg-layout.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.footer-institucional {
+    height: 72px;
+    flex-shrink: 0;
+    background-color: #f8f8f8;
+}
+
+.footer-institucional .footer-item {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    font-family: 'Cabin', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.footer-institucional .footer-item + .footer-item {
+    margin-left: 1px;
+}
+
+.footer-institucional .footer-item-limited {
+    max-width: clamp(90px, 14.37vw, 200px);
+    text-align: left;
+    justify-content: flex-start;
+}
+
+.footer-institucional .footer-item-brand {
+    background-color: #9a9b9c;
+    color: #fff;
+    padding: 0 10px;
+}
+
+.footer-institucional .footer-item-secondary {
+    background-color: #595a5c;
+    color: #fff;
+    padding: 0 10px;
+}
+
+.footer-institucional .footer-item-peru {
+    background-color: #c01722;
+    color: #fff;
+    padding: 0 10px;
+    font-weight: 400;
+    font-size: 16px;
+    letter-spacing: 2px;
+}
+
+.footer-institucional .footer-item-escudo {
+    width: 44px;
+    background-image: url('/img/bg-escudo.svg');
+    background-size: cover;
+    background-position: center;
+}
 
 .login__card {
+    background-color: #ffffff;
     border-radius: var(--radio-borde);
     box-shadow: var(--sombra-caja);
     border: none;
@@ -99,8 +187,6 @@ body {
     background-color: #f0f0f0;
 }
 
-/* --- Estados de foco generales --- */
-
 .btn:focus,
 .btn:active:focus,
 .btn-link.nav-link:focus,
@@ -108,8 +194,6 @@ body {
 .form-check-input:focus {
     box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--color-azul-boton);
 }
-
-/* --- Footer --- */
 
 .footer {
     border-top: 1px solid #dee2e6;

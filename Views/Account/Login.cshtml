@@ -2,13 +2,13 @@
 
 @{
     ViewData["Title"] = "Iniciar Sesión";
+    Layout = "_LayoutLogin";
 }
 
 <div class="row justify-content-center mx-0 w-100">
     <div class="col-11 col-sm-10 col-md-6 col-lg-4">
         <div class="login__card card border-0">
             <div class="card-body p-4 p-md-5">
-                <!-- Logo o marca -->
                 <div class="text-center mb-4">
                     <h1 class="h3 fw-bold">Bienvenido</h1>
                     <p class="text-muted">Ingresa tus credenciales para continuar</p>
@@ -17,7 +17,6 @@
                 <form asp-action="Login" method="post" id="login-form" novalidate>
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger d-none" id="validation-summary" role="alert"></div>
 
-                    <!-- Email -->
                     <div class="mb-3">
                         <label asp-for="Email" class="form-label"></label>
                         <input asp-for="Email"
@@ -30,7 +29,6 @@
                         <div class="invalid-feedback" id="email-feedback"></div>
                     </div>
 
-                    <!-- Contraseña -->
                     <div class="mb-3">
                         <label asp-for="Password" class="form-label"></label>
                         <div class="input-group">
@@ -44,7 +42,7 @@
                                     class="btn btn-outline-secondary login__toggle-password"
                                     id="toggle-password"
                                     title="Mostrar / Ocultar contraseña">
-                                <svg id="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                                     <circle cx="12" cy="12" r="3" />
                                 </svg>
@@ -54,22 +52,16 @@
                         <div class="invalid-feedback" id="password-feedback"></div>
                     </div>
 
-                    <!-- Recordarme -->
                     <div class="mb-4 form-check">
                         <input asp-for="RememberMe" class="form-check-input" />
                         <label asp-for="RememberMe" class="form-check-label"></label>
                     </div>
 
-                    <!-- Botón submit -->
                     <button type="submit" class="btn btn-primary w-100 login__boton" id="btn-submit">
                         <span id="btn-text">Ingresar</span>
                         <span id="btn-spinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
                     </button>
                 </form>
-
-                <p class="text-center mt-4 mb-0">
-                    <a asp-action="ForgotPassword" class="text-decoration-none">¿Olvidaste tu contraseña?</a>
-                </p>
             </div>
         </div>
     </div>
