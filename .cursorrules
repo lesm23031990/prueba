@@ -1,44 +1,131 @@
-TECH STACK
-- ASP.NET Core MVC (.NET 10)
-- Bootstrap 5 (cdn o libman)
-- JavaScript (vanilla, sin frameworks)
-- SQL Server (Entity Framework Core)
-- Autenticación: ASP.NET Core Identity
+# -------------------------------------------------------------------
+# .cursorrules — Configuración global del agente de IA
+# Stack: ASP.NET Core MVC | Bootstrap 5 | JavaScript ES6+ | SQL Server
+# Objetivo: Réplica exacta de flujo de login (Figma) con alta fidelidad
+# -------------------------------------------------------------------
 
-FILE STRUCTURE
-/Controllers    -> Controladores (sufijo Controller)
-/Models         -> ViewModels y entidades
-/Views          -> Vistas Razor organizadas por controlador
-/Views/Shared   -> Layouts, partials, _ViewStart, _ViewImports
-/wwwroot        -> Archivos estáticos (css, js, images)
-/wwwroot/css    -> Estilos personalizados
-/wwwroot/js     -> Scripts personalizados
-/Data           -> DbContext, Migrations, Seeds
-/Services       -> Lógica de negocio reutilizable
+STACK TECNOLÓGICO
+- Backend:        ASP.NET Core MVC (.NET 10), C# con nullable habilitado
+- Frontend:       HTML5 semántico, CSS3, Bootstrap 5 (solo clases nativas)
+- Scripting:      JavaScript ES6+ nativo (sin jQuery, sin frameworks SPA)
+- Base de datos:  SQL Server LocalDB / Express con ADO.NET o EF Core
+- Autenticación:  Cookies + Session (ASP.NET Core Identity opcional)
 
-CODING RULES
-- C#: Usar nullable habilitado, implicit usings, nombres en inglés
-- Vistas: Usar etiquetas auxiliares tag helpers, Layout compartido
-- Bootstrap 5: Usar utility classes, grid system, componentes nativos
-- JavaScript: Modular (IIFE o módulos ES6), evitar jQuery si no es necesario
-- SQL: Usar EF Core con Fluent API, migraciones
-- CSS: BEM naming, variables CSS, mobile-first responsive
-- NO agregar comentarios a menos que sean necesarios para entender lógica compleja
-- Seguir convenciones de Microsoft para naming en C#
-- Las vistas Razor deben ser legibles, con sangría consistente
+ESTRUCTURA DE DIRECTORIOS
+Raíz del proyecto:
+  ├── Controllers/        ← Controladores (sufijo obligatorio *Controller.cs)
+  ├── Models/             ← ViewModels + DTOs + Entidades (si aplica EF Core)
+  ├── Views/              ← Vistas Razor .cshtml
+  │   ├── Account/        ← Vistas de autenticación (Login, Register, ForgotPassword)
+  │   ├── Home/           ← Vistas generales (Index, Dashboard)
+  │   └── Shared/         ← _Layout.cshtml, _LayoutLogin.cshtml, _ValidationScriptsPartial.cshtml
+  ├── Data/               ← DbContext, Migraciones, Seeders (si aplica)
+  ├── Services/           ← Interfaces e implementaciones de lógica de negocio
+  ├── wwwroot/
+  │   ├── css/            ← site.css (estilos personalizados)
+  │   ├── js/             ← site.js (scripts nativos ES6+)
+  │   └── images/         ← Assets del diseño Figma (SVG, PNG, webp)
+  ├── .cursorrules        ← Este archivo
+  ├── instrucciones.md    ← Guía del agente para OpenCode
+  └── Program.cs          ← Punto de entrada / configuración de servicios
 
-UI FIDELITY (ALTA)
-- Diseño responsive (mobile-first)
-- Tipografía: usar Bootstrap defaults o Google Fonts
-- Paleta de colores definida en variables CSS
-- Animaciones sutiles con CSS transitions
-- Validación de formularios del lado cliente con Bootstrap + JS
-- Estados: loading, empty, error, success
-- Componentes reutilizables como partial views
+REGLAS DE CÓDIGO — BACKEND (C# / ASP.NET Core)
 
-AUTHENTICATION
-- ASP.NET Core Identity con SQL Server
-- Login, registro, recuperación de contraseña
-- Roles: Admin, User
-- Proteger rutas con [Authorize]
-- Layout diferenciado para usuarios autenticados vs no autenticados
+  1. Nomenclatura: PascalCase para clases, métodos, propiedades.
+     camelCase para parámetros y variables locales.
+  2. Validación estricta en servidor con Data Annotations en ViewModels.
+     Nunca confiar únicamente en validación del cliente.
+  3. Cada acción HTTP debe devolver una vista o un RedirectToAction.
+     Evitar Response.Write, Content(), o Json() salvo en endpoints AJAX explícitos.
+  4. Manejo de errores: try-catch en acciones críticas; mostrar
+     ViewBag.ErrorMessage o pasar ErrorViewModel a la vista.
+  5. Logging: usar ILogger<T> por inyección de dependencias.
+  6. SQL: parametrizar todas las consultas (SQL Injection prohibido).
+     Si se usa EF Core, usar LINQ y migraciones.
+  7. Comentarios en español, sólo en lógica no trivial.
+     Evitar comentarios obvios como "// incrementa el contador".
+  8. Namespaces: Proyecto.Controllers, Proyecto.Models, Proyecto.Data, etc.
+
+REGLAS DE CÓDIGO — FRONTEND (Razor .cshtml / Bootstrap 5)
+
+  1. Las vistas Razor deben ser legibles, con indentación consistente.
+     Usar Tag Helpers (<a asp-action>, <form asp-action>, etc.).
+  2. Bootstrap 5: usar exclusivamente clases nativas del framework.
+     No agregar CSS personalizado si se puede resolver con utility classes.
+  3. Diseño responsivo mobile-first con el sistema de grid de Bootstrap.
+  4. El layout de login (_LayoutLogin.cshtml) debe ser limpio,
+     sin navbar ni footer, centrando el formulario vertical y horizontalmente.
+  5. Los formularios deben incluir validación del lado cliente
+     (Bootstrap Validate + JavaScript nativo) y del lado servidor.
+  6. Los mensajes de error deben mostrarse con el estilo de Bootstrap
+     (alert alert-danger, .invalid-feedback, etc.).
+
+REGLAS DE CÓDIGO — JAVASCRIPT (ES6+ nativo)
+
+  1. Archivo principal: wwwroot/js/site.js.
+     No usar jQuery. Sólo Fetch API y DOM nativo.
+  2. Inicializar scripts dentro de DOMContentLoaded.
+  3. Funcionalidades obligatorias para el login:
+     - Mostrar/ocultar contraseña (toggle password visibility).
+     - Validación dinámica en tiempo real (email, longitud, caracteres).
+     - Feedback visual de campos inválidos (clases .is-invalid / .is-valid).
+     - Deshabilitar botón de submit mientras se procesa la petición.
+     - Mostrar spinner/loader durante la llamada AJAX.
+  4. Llamadas AJAX con Fetch API, manejando then/catch.
+     Mostrar errores de red o servidor en la interfaz sin recargar.
+  5. Código modular: usar funciones reutilizables, evitar código repetido.
+  6. Comentarios en español explicando la intención de cada bloque.
+
+ALTA FIDELIDAD VISUAL (FLUJO DE LOGIN FIGMA)
+
+  1. El diseño del login debe coincidir exactamente con el Figma proporcionado:
+     - Colores, tipografía, espaciados, bordes, sombras, radios de esquina.
+     - Posición y tamaño de inputs, botones, enlaces, textos.
+  2. Usar variables CSS en :root para la paleta de colores y fuentes.
+  3. Estados visuales para cada componente:
+     - Input: default, focus, valid, invalid, disabled.
+     - Botón: default, hover, active, disabled, loading.
+     - Enlaces: default, hover, visited.
+  4. Animaciones sutiles (CSS transitions) en hover/focus de inputs y botones.
+  5. No usar librerías de iconos externas (FontAwesome, etc.).
+     Usar SVG inline o emojis Unicode si es necesario.
+
+VALIDACIONES ESTRICTAS — FLUJO DE LOGIN
+
+  Lado Cliente (JavaScript):
+    - Email: formato válido, no vacío.
+    - Contraseña: mínimo 8 caracteres, al menos una mayúscula y un número.
+    - Mostrar error en tiempo real al perder el foco (blur) y al escribir.
+    - Botón de submit deshabilitado si hay errores de validación.
+
+  Lado Servidor (C#):
+    - [Required], [EmailAddress], [StringLength], [RegularExpression] en ViewModel.
+    - Verificar credenciales contra base de datos.
+    - Bloquear cuenta tras N intentos fallidos (opcional).
+    - Sanitizar y validar siempre en el servidor.
+
+  Mensajes de error descriptivos en español:
+    - "El correo electrónico es obligatorio."
+    - "La contraseña debe tener al menos 8 caracteres, una mayúscula y un número."
+    - "Credenciales inválidas. Verifica tus datos e intenta de nuevo."
+    - "La cuenta está bloqueada. Intenta de nuevo en 15 minutos."
+
+BASE DE DATOS SQL SERVER
+
+  - Usar SQL Server LocalDB para desarrollo local (Server=(localdb)\\MSSQLLocalDB).
+  - Conexión en appsettings.json bajo "ConnectionStrings:DefaultConnection".
+  - Si se usa ADO.NET: procedimientos almacenados o consultas parametrizadas.
+  - Si se usa EF Core: DbContext con Fluent API, migraciones automáticas.
+  - Tabla Usuarios con campos mínimos: Id, Email, PasswordHash, Nombre,
+    IntentosFallidos, BloqueadoHasta, FechaCreacion.
+  - Seed inicial: un usuario de prueba para demostración local.
+
+PUNTOS FINALES
+
+  - No agregar dependencias NuGet no solicitadas.
+  - Mantener el proyecto ejecutable con solo:
+      1. dotnet restore
+      2. dotnet build
+      3. dotnet run
+  - Todos los comentarios en español.
+  - Código limpio, legible y autodescriptivo.

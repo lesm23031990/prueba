@@ -1,31 +1,116 @@
+/* Variables CSS — Paleta basada en diseño Figma */
+:root {
+    --color-primario: #4A90D9;
+    --color-primario-hover: #357ABD;
+    --color-fondo: #F5F7FA;
+    --color-texto: #333333;
+    --color-error: #DC3545;
+    --color-exito: #28A745;
+    --radio-borde: 8px;
+    --sombra-caja: 0 4px 12px rgba(0, 0, 0, 0.1);
+    --sombra-caja-hover: 0 6px 20px rgba(0, 0, 0, 0.15);
+    --transicion-rapida: 0.2s ease;
+    --fuente-principal: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
 html {
-  font-size: 14px;
+    font-size: 14px;
+    position: relative;
+    min-height: 100%;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    html {
+        font-size: 16px;
+    }
 }
 
 body {
-  margin-bottom: 60px;
+    font-family: var(--fuente-principal);
+    background-color: var(--color-fondo);
+    color: var(--color-texto);
+    margin-bottom: 60px;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* --- Componentes de Login --- */
+
+.login__card {
+    border-radius: var(--radio-borde);
+    box-shadow: var(--sombra-caja);
+    border: none;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.login__input {
+    border-radius: var(--radio-borde);
+    border: 1px solid #ced4da;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.95rem;
+    transition: box-shadow var(--transicion-rapida), border-color var(--transicion-rapida);
+}
+
+.login__input:focus {
+    box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.25);
+    border-color: var(--color-primario);
+}
+
+.login__input.is-invalid {
+    border-color: var(--color-error);
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.2);
+}
+
+.login__input.is-valid {
+    border-color: var(--color-exito);
+    box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.2);
+}
+
+.login__boton {
+    background-color: var(--color-primario);
+    border-color: var(--color-primario);
+    border-radius: var(--radio-borde);
+    padding: 0.625rem 1rem;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: background-color var(--transicion-rapida), transform 0.1s ease, box-shadow var(--transicion-rapida);
+}
+
+.login__boton:hover {
+    background-color: var(--color-primario-hover);
+    border-color: var(--color-primario-hover);
+    box-shadow: var(--sombra-caja-hover);
+}
+
+.login__boton:active {
+    transform: scale(0.98);
+}
+
+.login__boton:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.login__toggle-password {
+    border-radius: 0 var(--radio-borde) var(--radio-borde) 0;
+    border-color: #ced4da;
+}
+
+.login__toggle-password:hover {
+    background-color: #f0f0f0;
+}
+
+/* --- Estados de foco generales --- */
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--color-primario);
+}
+
+/* --- Footer --- */
+
+.footer {
+    border-top: 1px solid #dee2e6;
 }

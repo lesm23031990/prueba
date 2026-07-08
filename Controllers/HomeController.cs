@@ -1,13 +1,18 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using prueba.Models;
 
 namespace prueba.Controllers;
 
+[Authorize]
 public class HomeController : Controller
 {
     public IActionResult Index()
     {
+        var nombre = User.Identity?.Name ?? "Usuario";
+        ViewBag.Nombre = nombre;
+        ViewBag.Email = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
         return View();
     }
 

@@ -1,0 +1,261 @@
+---
+description: Reglas específicas para el stack ASP.NET Core MVC + Bootstrap 5 + JavaScript ES6 + SQL Server. Aplica al editar controladores, vistas, scripts y configuración de base de datos.
+globs: "Controllers/*.cs, Views/**/*.cshtml, wwwroot/js/*.js, wwwroot/css/*.css, Models/*.cs, Data/*.cs, Services/*.cs"
+---
+
+# Reglas del Stack — ASP.NET Core MVC + Bootstrap 5 + SQL Server
+
+## Contexto
+
+Este proyecto replica un flujo de inicio de sesión a partir de un diseño de Figma. El agente debe mantener alta fidelidad visual, validaciones estrictas (cliente y servidor), y código limpio sin dependencias innecesarias.
+
+---
+
+## Reglas para Controladores (`Controllers/*.cs`)
+
+1. Usar nomenclatura `[Nombre]Controller.cs`. Cada controlador hereda de `Controller`.
+2. Inyectar dependencias por constructor (`ILogger<T>`, servicios, `IConfiguration`).
+3. Cada acción HTTP debe ser explícita con `[HttpGet]` o `[HttpPost]`.
+4. Validar el `ModelState` en cada `[HttpPost]`. Si es inválido, devolver la misma vista con el modelo.
+5. No exponer datos sensibles en `ViewBag`, `ViewData` o `TempData` a menos que sea estrictamente necesario.
+6. Usar `[ValidateAntiForgeryToken]` en todos los POST.
+7. Mensajes de error en español y descriptivos para el usuario final.
+8. Ejemplo de estructura de acción:
+
+   ```csharp
+   [HttpPost]
+   [ValidateAntiForgeryToken]
+   public IActionResult Login(LoginViewModel modelo)
+   {
+       if (!ModelState.IsValid)
+           return View(modelo);
+
+       try
+       {
+           // Lógica de autenticación
+           return RedirectToAction("Dashboard", "Home");
+       }
+       catch (Exception ex)
+       {
+           _logger.LogError(ex, "Error al iniciar sesión para {Email}", modelo.Email);
+           ModelState.AddModelError("", "Ocurrió un error al procesar la solicitud. Intenta de nuevo.");
+           return View(modelo);
+       }
+   }
+   ```
+
+---
+
+## Reglas para Vistas Razor (`Views/**/*.cshtml`)
+
+1. Usar `@model` fuertemente tipado con un ViewModel.
+2. Emplear Tag Helpers de ASP.NET Core (`asp-for`, `asp-validation-for`, `asp-action`, `asp-controller`).
+3. Para formularios de login: usar `_LayoutLogin.cshtml` (sin navbar ni footer).
+4. Incluir `_ValidationScriptsPartial.cshtml` al final de las vistas con formularios.
+5. Los mensajes de validación del lado servidor se muestran con `asp-validation-summary` y `asp-validation-for`.
+6. Bootstrap 5: layout responsivo con `container`, `row`, `col-*`.
+7. Comentarios de sección en español entre `<!-- -->` si ayudan a la legibilidad.
+8. Ejemplo de formulario de login:
+
+   ```html
+   @model LoginViewModel
+
+   <div class="row justify-content-center align-items-center min-vh-100">
+       <div class="col-12 col-sm-10 col-md-6 col-lg-4">
+           <div class="card shadow">
+               <div class="card-body p-4">
+                   <h1 class="h3 text-center mb-4">Iniciar Sesión</h1>
+
+                   <form asp-action="Login" method="post">
+                       <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                       <div class="mb-3">
+                           <label asp-for="Email" class="form-label"></label>
+                           <input asp-for="Email" class="form-control" autocomplete="email" />
+                           <span asp-validation-for="Email" class="text-danger"></span>
+                       </div>
+
+                       <div class="mb-3">
+                           <label asp-for="Password" class="form-label"></label>
+                           <div class="input-group">
+                               <input asp-for="Password" class="form-control" id="login-password" />
+                               <button type="button" class="btn btn-outline-secondary" id="toggle-password">
+                                   <i class="bi bi-eye"></i> <!-- SVG inline si no hay iconos -->
+                               </button>
+                           </div>
+                           <span asp-validation-for="Password" class="text-danger"></span>
+                       </div>
+
+                       <button type="submit" class="btn btn-primary w-100">Ingresar</button>
+                   </form>
+
+                   <p class="text-center mt-3">
+                       <a asp-action="ForgotPassword">¿Olvidaste tu contraseña?</a>
+                   </p>
+               </div>
+           </div>
+       </div>
+   </div>
+   ```
+
+---
+
+## Reglas para JavaScript (`wwwroot/js/*.js`)
+
+1. Código ES6+ nativo. Prohibido jQuery.
+2. Todo el código dentro de `DOMContentLoaded`.
+3. Funciones reutilizables en un objeto `App` global o módulo IIFE.
+4. Funcionalidades obligatorias del login:
+
+   ```javascript
+   document.addEventListener('DOMContentLoaded', function () {
+       // Toggle visibilidad de contraseña
+       const togglePassword = document.getElementById('toggle-password');
+       const passwordInput = document.getElementById('login-password');
+       if (togglePassword && passwordInput) {
+           togglePassword.addEventListener('click', function () {
+               const type = passwordInput.type === 'password' ? 'text' : 'password';
+               passwordInput.type = type;
+               // Cambiar icono SVG inline
+           });
+       }
+
+       // Validación dinámica en tiempo real
+       const form = document.querySelector('form');
+       if (form) {
+           form.querySelectorAll('input').forEach(input => {
+               input.addEventListener('blur', function () {
+                   App.validarCampo(this);
+               });
+               input.addEventListener('input', function () {
+                   App.validarCampo(this);
+               });
+           });
+
+           form.addEventListener('submit', function (e) {
+               if (!App.validarFormulario(this)) {
+                   e.preventDefault();
+               }
+           });
+       }
+   });
+
+   const App = {
+       validarCampo: function (input) {
+           // Lógica de validación por tipo de input
+       },
+       validarFormulario: function (form) {
+           // Recorrer campos y validar
+       }
+   };
+   ```
+
+5. Llamadas Fetch con manejo de errores y spinner en el botón de submit.
+6. Comentarios en español.
+
+---
+
+## Reglas para CSS (`wwwroot/css/*.css`)
+
+1. Variables CSS en `:root` para colores, fuentes y sombras según el diseño Figma.
+2. Metodología BEM para clases personalizadas.
+3. No anular clases de Bootstrap a menos que sea indispensable.
+4. Transiciones CSS en hover/focus de inputs, botones y enlaces.
+5. Diseño mobile-first.
+6. Ejemplo:
+
+   ```css
+   :root {
+       --color-primario: #4A90D9;
+       --color-primario-hover: #357ABD;
+       --color-fondo: #F5F7FA;
+       --color-texto: #333333;
+       --color-error: #DC3545;
+       --radio-borde: 8px;
+       --sombra-caja: 0 4px 12px rgba(0, 0, 0, 0.1);
+       --fuente-principal: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+   }
+
+   body {
+       font-family: var(--fuente-principal);
+       background-color: var(--color-fondo);
+   }
+
+   .login__card {
+       border-radius: var(--radio-borde);
+       box-shadow: var(--sombra-caja);
+   }
+
+   .login__input {
+       border-radius: var(--radio-borde);
+       transition: box-shadow 0.2s ease, border-color 0.2s ease;
+   }
+
+   .login__input:focus {
+       box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.25);
+       border-color: var(--color-primario);
+   }
+
+   .login__input--error {
+       border-color: var(--color-error);
+   }
+
+   .login__boton {
+       background-color: var(--color-primario);
+       border-color: var(--color-primario);
+       border-radius: var(--radio-borde);
+       transition: background-color 0.2s ease, transform 0.1s ease;
+   }
+
+   .login__boton:hover {
+       background-color: var(--color-primario-hover);
+   }
+
+   .login__boton:active {
+       transform: scale(0.98);
+   }
+
+   .login__boton:disabled {
+       opacity: 0.65;
+       cursor: not-allowed;
+   }
+   ```
+
+---
+
+## Reglas para Modelos / Data (`Models/*.cs`, `Data/*.cs`)
+
+1. ViewModels con Data Annotations y mensajes de error en español.
+2. Ejemplo:
+
+   ```csharp
+   public class LoginViewModel
+   {
+       [Required(ErrorMessage = "El correo electrónico es obligatorio.")]
+       [EmailAddress(ErrorMessage = "El formato del correo electrónico no es válido.")]
+       [Display(Name = "Correo Electrónico")]
+       public string Email { get; set; }
+
+       [Required(ErrorMessage = "La contraseña es obligatoria.")]
+       [StringLength(100, MinimumLength = 8, ErrorMessage = "La contraseña debe tener al menos 8 caracteres.")]
+       [DataType(DataType.Password)]
+       [Display(Name = "Contraseña")]
+       public string Password { get; set; }
+
+       [Display(Name = "Recordar mis datos")]
+       public bool RememberMe { get; set; }
+   }
+   ```
+
+3. Si se usa EF Core: DbContext con tablas `Usuarios`, migraciones automáticas.
+4. Si se usa ADO.NET: repositorio con métodos parametrizados.
+5. Seed de datos: crear usuario de prueba al iniciar la aplicación.
+
+---
+
+## Flujo de trabajo sugerido
+
+1. Plan: el agente describe los archivos a crear/modificar.
+2. Build: el agente escribe el código siguiendo estas reglas.
+3. Verificar: el agente ejecuta `dotnet build` y corrige errores.
+4. Entregar: el agente confirma que el proyecto compila y funciona en localhost.

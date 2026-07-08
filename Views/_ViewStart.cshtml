@@ -1,3 +1,4 @@
 ﻿@{
-    Layout = "_Layout";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    Layout = controller == "Account" ? "_LayoutLogin" : "_Layout";
 }
