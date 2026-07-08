@@ -15,12 +15,14 @@ public class AccountController : Controller
     private readonly AppDbContext _context;
     private readonly ILogger<AccountController> _logger;
     private readonly IAuthService _authService;
+    private readonly IWebHostEnvironment _env;
 
-    public AccountController(AppDbContext context, ILogger<AccountController> logger, IAuthService authService)
+    public AccountController(AppDbContext context, ILogger<AccountController> logger, IAuthService authService, IWebHostEnvironment env)
     {
         _context = context;
         _logger = logger;
         _authService = authService;
+        _env = env;
     }
 
     [HttpGet]
@@ -47,12 +49,25 @@ public class AccountController : Controller
     }
 
     [HttpGet]
-    public IActionResult Login()
+    public async Task<IActionResult> Login()
     {
         if (User.Identity?.IsAuthenticated == true)
         {
             return RedirectToAction("Index", "Home");
         }
+
+        var dniBloqueado = HttpContext.Session.GetString("DniBloqueado");
+        if (!string.IsNullOrEmpty(dniBloqueado))
+        {
+            var usuario = await _context.Usuarios.FirstOrDefaultAsync(u => u.Dni == dniBloqueado);
+            if (usuario?.BloqueadoHasta > DateTime.UtcNow)
+            {
+                return RedirectToAction("Bloqueado");
+            }
+
+            HttpContext.Session.Remove("DniBloqueado");
+        }
+
         return View();
     }
 
@@ -64,12 +79,60 @@ public class AccountController : Controller
             return View(modelo);
         }
 
+        string sessionKey = $"LoginAttempts_{modelo.Usuario}";
+        int? sessionAttempts = HttpContext.Session.GetInt32(sessionKey);
+
+        var usuarioDb = await _context.Usuarios.FirstOrDefaultAsync(u => u.Dni == modelo.Usuario);
+
+        int intentos;
+        if (sessionAttempts.HasValue)
+        {
+            intentos = sessionAttempts.Value;
+        }
+        else if (usuarioDb?.IntentosFallidos > 0)
+        {
+            intentos = usuarioDb.IntentosFallidos;
+            HttpContext.Session.SetInt32(sessionKey, intentos);
+        }
+        else
+        {
+            intentos = 0;
+        }
+
+        if (usuarioDb?.BloqueadoHasta > DateTime.UtcNow)
+        {
+            HttpContext.Session.SetString("DniBloqueado", modelo.Usuario);
+            return RedirectToAction("Bloqueado");
+        }
+
+        if (intentos >= 5)
+        {
+            if (usuarioDb?.BloqueadoHasta > DateTime.UtcNow)
+            {
+                HttpContext.Session.SetString("DniBloqueado", modelo.Usuario);
+                return RedirectToAction("Bloqueado");
+            }
+
+            HttpContext.Session.Remove(sessionKey);
+            intentos = 0;
+
+            if (usuarioDb != null && usuarioDb.IntentosFallidos >= 5)
+            {
+                usuarioDb.IntentosFallidos = 0;
+                usuarioDb.BloqueadoHasta = null;
+                await _context.SaveChangesAsync();
+            }
+        }
+
         try
         {
             var (exito, mensaje, usuario) = await _authService.LoginAsync(modelo);
 
             if (exito && usuario is not null)
             {
+                HttpContext.Session.Remove(sessionKey);
+                HttpContext.Session.Remove("DniBloqueado");
+
                 var claims = new List<Claim>
                 {
                     new Claim(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
@@ -93,17 +156,28 @@ public class AccountController : Controller
                 return RedirectToAction("Index", "Home");
             }
 
-            if (mensaje.Contains("bloqueado", StringComparison.OrdinalIgnoreCase) ||
-                mensaje.Contains("bloqueo", StringComparison.OrdinalIgnoreCase))
+            intentos++;
+            HttpContext.Session.SetInt32(sessionKey, intentos);
+
+            if (intentos >= 5)
             {
-                ModelState.AddModelError("", mensaje);
+                HttpContext.Session.SetString("DniBloqueado", modelo.Usuario);
+                return RedirectToAction("Bloqueado");
             }
-            else
+
+            if (intentos == 3)
             {
-                _logger.LogWarning("Login fallido para DNI {Dni}. Mensaje del servicio: {Mensaje}", modelo.Usuario, mensaje);
-                ModelState.AddModelError("Usuario", "Usuario incorrecto");
-                ModelState.AddModelError("Password", "Contraseña incorrecta");
+                ViewData["WarningMessage"] = "Advertencia: Lleva 3 intentos fallidos. Al 5to intento incorrecto su acceso será suspendido.";
             }
+            else if (intentos == 4)
+            {
+                ViewData["WarningMessage"] = "Última Advertencia: Lleva 4 intentos fallidos. El próximo intento incorrecto bloqueará su usuario del sistema.";
+            }
+
+            _logger.LogWarning("Login fallido para DNI {Dni}. Intento {Intento} de 5.", modelo.Usuario, intentos);
+
+            ModelState.AddModelError("Usuario", "Usuario incorrecto");
+            ModelState.AddModelError("Password", "Contraseña incorrecta");
 
             return View(modelo);
         }
@@ -113,6 +187,29 @@ public class AccountController : Controller
             ModelState.AddModelError("", "Ocurrió un error al procesar la solicitud. Intenta de nuevo.");
             return View(modelo);
         }
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Bloqueado()
+    {
+        ViewData["IsDevelopment"] = _env.IsDevelopment();
+
+        var dni = HttpContext.Session.GetString("DniBloqueado");
+
+        if (!string.IsNullOrEmpty(dni))
+        {
+            var usuario = await _context.Usuarios.FirstOrDefaultAsync(u => u.Dni == dni);
+            if (usuario?.BloqueadoHasta > DateTime.UtcNow)
+            {
+                ViewData["TiempoRestante"] = (int)(usuario.BloqueadoHasta.Value - DateTime.UtcNow).TotalSeconds;
+            }
+            else
+            {
+                HttpContext.Session.Remove("DniBloqueado");
+            }
+        }
+
+        return View();
     }
 
     [HttpPost]

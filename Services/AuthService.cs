@@ -8,12 +8,14 @@ namespace prueba.Services;
 public class AuthService : IAuthService
 {
     private readonly AppDbContext _context;
+    private readonly bool _isDevelopment;
     private const int MaxIntentosFallidos = 5;
-    private const int BloqueoMinutos = 15;
+    private int BloqueoMinutos => _isDevelopment ? 1 : 15;
 
-    public AuthService(AppDbContext context)
+    public AuthService(AppDbContext context, IWebHostEnvironment env)
     {
         _context = context;
+        _isDevelopment = env.IsDevelopment();
     }
 
     public async Task<(bool Exito, string Mensaje, Usuario? Usuario)> LoginAsync(LoginViewModel modelo)
@@ -29,6 +31,12 @@ public class AuthService : IAuthService
         {
             var minutosRestantes = (int)(usuario.BloqueadoHasta.Value - DateTime.UtcNow).TotalMinutes;
             return (false, $"Demasiados intentos fallidos. Intenta de nuevo en {minutosRestantes} minutos.", null);
+        }
+
+        if (usuario.BloqueadoHasta.HasValue && usuario.BloqueadoHasta <= DateTime.UtcNow)
+        {
+            usuario.IntentosFallidos = 0;
+            usuario.BloqueadoHasta = null;
         }
 
         if (!VerificarPassword(modelo.Password, usuario.PasswordHash))

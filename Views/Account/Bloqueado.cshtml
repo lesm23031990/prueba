@@ -1,0 +1,75 @@
+@{
+    ViewData["Title"] = "Cuenta bloqueada";
+    Layout = "_LayoutLogin";
+    int? tiempoRestante = ViewData["TiempoRestante"] as int?;
+    bool isDev = ViewData["IsDevelopment"] as bool? == true;
+}
+
+<div class="d-flex flex-column justify-content-center align-items-center w-100" style="min-height: inherit;">
+
+    <div class="px-3 mx-auto" style="width: 100%; max-width: 480px;">
+        <div class="card border-0 overflow-hidden" style="border-radius: 14px; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);">
+            <div class="card-body p-4 p-md-5 d-flex flex-column align-items-center text-center">
+
+                <div class="mb-4">
+                    <img src="~/img/icono-bloqueo.svg" alt="Cuenta bloqueada" style="width: 88px; height: 88px;">
+                </div>
+
+                <h1 class="fw-semibold mb-3" style="font-family: 'Cabin', sans-serif; font-size: 22px; color: #111827;">
+                    Cuenta bloqueada<br>temporalmente
+                </h1>
+
+                <p class="mb-4 px-2" style="color: #4B5563; font-size: 0.9rem; line-height: 1.6;">
+                    Has excedido el número máximo de intentos fallidos (5). Por seguridad,
+                    tu cuenta ha sido bloqueada durante 15 minutos. Intenta nuevamente más tarde.
+                </p>
+
+                @if (tiempoRestante.HasValue && tiempoRestante.Value > 0 && isDev)
+                {
+                <div class="mb-0">
+                    <div class="d-flex align-items-center justify-content-center gap-2" style="color: #6B7280; font-size: 0.85rem;">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="8" cy="8" r="6.5" stroke="#9CA3AF" stroke-width="1.5"/>
+                            <path d="M8 5v3l2 1.5" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>Tiempo restante estimado:</span>
+                        <strong id="countdown-timer" style="color: #DC2626;"></strong>
+                    </div>
+                </div>
+                }
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@if (tiempoRestante.HasValue && tiempoRestante.Value > 0 && isDev)
+{
+@section Scripts {
+<script>
+    (function () {
+        var total = @tiempoRestante.Value;
+        var el = document.getElementById('countdown-timer');
+
+        function fmt(s) {
+            var m = Math.floor(s / 60);
+            var sec = s % 60;
+            return m + ' min ' + (sec < 10 ? '0' : '') + sec + ' seg';
+        }
+
+        function tick() {
+            if (total <= 0) {
+                el.textContent = '00 min 00 seg';
+                return;
+            }
+            el.textContent = fmt(total);
+            total--;
+            setTimeout(tick, 1000);
+        }
+
+        tick();
+    })();
+</script>
+}
+}
