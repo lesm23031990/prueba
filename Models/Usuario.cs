@@ -6,6 +6,10 @@ public class Usuario
 {
     public int Id { get; set; }
 
+    [Required(ErrorMessage = "El DNI es obligatorio.")]
+    [MaxLength(8)]
+    public string Dni { get; set; } = string.Empty;
+
     [Required(ErrorMessage = "El correo electrónico es obligatorio.")]
     [EmailAddress(ErrorMessage = "El formato del correo electrónico no es válido.")]
     [MaxLength(256)]

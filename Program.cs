@@ -35,6 +35,7 @@ using (var scope = app.Services.CreateScope())
     {
         context.Usuarios.Add(new Usuario
         {
+            Dni = "12345678",
             Email = "admin@demo.com",
             PasswordHash = AuthService.HashearPassword("Admin123"),
             Nombre = "Administrador",
@@ -46,6 +47,7 @@ using (var scope = app.Services.CreateScope())
     {
         context.Usuarios.Add(new Usuario
         {
+            Dni = "87654321",
             Email = "july@demo.com",
             PasswordHash = AuthService.HashearPassword("July123"),
             Nombre = "July",
@@ -54,6 +56,21 @@ using (var scope = app.Services.CreateScope())
     }
 
     context.SaveChanges();
+
+    var adminUser = context.Usuarios.FirstOrDefault(u => u.Email == "admin@demo.com");
+    if (adminUser != null && adminUser.Dni != "12345678")
+        adminUser.Dni = "12345678";
+
+    var julyUser = context.Usuarios.FirstOrDefault(u => u.Email == "july@demo.com");
+    if (julyUser != null && julyUser.Dni != "87654321")
+        julyUser.Dni = "87654321";
+
+    context.SaveChanges();
+
+    Console.WriteLine("--- USUARIOS EN BASE DE DATOS ---");
+    foreach (var u in context.Usuarios.ToList())
+        Console.WriteLine($"  Id={u.Id}  Email={u.Email}  Dni='{u.Dni}'  Nombre={u.Nombre}  HashLongitud={u.PasswordHash.Length}");
+    Console.WriteLine("--------------------------------");
 }
 
 if (!app.Environment.IsDevelopment())

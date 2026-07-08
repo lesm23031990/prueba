@@ -18,7 +18,7 @@ public class AuthService : IAuthService
 
     public async Task<(bool Exito, string Mensaje, Usuario? Usuario)> LoginAsync(LoginViewModel modelo)
     {
-        var usuario = await _context.Usuarios.FirstOrDefaultAsync(u => u.Email == modelo.Usuario);
+        var usuario = await _context.Usuarios.FirstOrDefaultAsync(u => u.Dni == modelo.Usuario);
 
         if (usuario == null)
         {

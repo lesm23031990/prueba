@@ -33,6 +33,11 @@ namespace prueba.Migrations
                     b.Property<DateTime?>("BloqueadoHasta")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Dni")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -55,6 +60,9 @@ namespace prueba.Migrations
                         .HasColumnType("nvarchar(512)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Dni")
+                        .IsUnique();
 
                     b.HasIndex("Email")
                         .IsUnique();

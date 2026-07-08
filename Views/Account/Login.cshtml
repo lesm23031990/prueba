@@ -3,6 +3,9 @@
 @{
     ViewData["Title"] = "Iniciar Sesión";
     Layout = "_LayoutLogin";
+    bool hasErrors = !ViewData.ModelState.IsValid;
+    bool hasUsuarioError = ViewData.ModelState["Usuario"]?.Errors?.Count > 0;
+    bool hasPasswordError = ViewData.ModelState["Password"]?.Errors?.Count > 0;
 }
 
 <div class="d-flex flex-column justify-content-center align-items-center w-100" style="min-height: inherit;">
@@ -12,40 +15,54 @@
         <div class="card border-0 shadow overflow-hidden">
             <div class="card-body p-4">
 
-                @* Selector segmentado DNI / CE *@
+                @* Selector segmentado DNI / CE — oculto en estado de error *@
+                @if (!hasErrors)
+                {
                 <div class="btn-group w-100 mb-5" role="group" aria-label="Tipo de documento">
                     <button type="button" class="btn w-50 py-2" style="background-color: #4B5563; color: #fff; border: 1px solid #d1d5db; border-radius: 0.375rem 0 0 0.375rem; font-weight: 500; cursor: default;">DNI</button>
                     <button type="button" class="btn w-50 py-2" style="background-color: #fff; color: #6B7280; border: 1px solid #d1d5db; border-radius: 0 0.375rem 0.375rem 0; font-weight: 500; cursor: default;">CE</button>
                 </div>
+                }
 
                 @* Formulario de inicio de sesión *@
-                <form asp-action="Login" method="post" novalidate>
+                <form action="/Account/Login" method="post" novalidate>
+                    @Html.AntiForgeryToken()
 
                     @* Campo N° Documento *@
                     <div class="mb-4">
                         <label class="form-label small fw-medium text-secondary mb-1">N° Documento</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-white border-end-0">
+                        <div class="input-group @(hasUsuarioError ? "has-validation" : "")">
+                            <span class="input-group-text bg-white @(hasUsuarioError ? "is-invalid border-danger" : "border-end-0")">
                                 <img src="~/img/icono-user.svg" alt="Usuario" height="18">
                             </span>
-                            <input asp-for="Usuario" class="form-control border-start-0" placeholder="Ingresar número de documento" inputmode="numeric" autocomplete="off" autofocus />
+                            <input asp-for="Usuario" class="form-control @(hasUsuarioError ? "is-invalid" : "border-start-0")" placeholder="Ingresar número de documento" inputmode="numeric" autocomplete="off" autofocus />
+                            @if (hasUsuarioError)
+                            {
+                                <div class="invalid-feedback d-block">
+                                    ⚠ @ViewData.ModelState["Usuario"]!.Errors[0].ErrorMessage
+                                </div>
+                            }
                         </div>
-                        <span asp-validation-for="Usuario" class="text-danger small"></span>
                     </div>
 
                     @* Campo Contraseña *@
                     <div class="mb-3">
                         <label class="form-label small fw-medium text-secondary mb-1">Contraseña</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-white border-end-0">
+                        <div class="input-group @(hasPasswordError ? "has-validation" : "")">
+                            <span class="input-group-text bg-white @(hasPasswordError ? "is-invalid border-danger" : "border-end-0")">
                                 <img src="~/img/icono-lock.svg" alt="Candado" height="20">
                             </span>
-                            <input asp-for="Password" class="form-control border-start-0 border-end-0" id="login-password" placeholder="Ingresar contraseña" autocomplete="current-password" />
-                            <span class="input-group-text bg-white border-start-0" id="toggle-password" style="cursor: pointer;">
+                            <input asp-for="Password" class="form-control @(hasPasswordError ? "is-invalid" : "border-start-0 border-end-0")" id="login-password" placeholder="Ingresar contraseña" autocomplete="current-password" />
+                            <span class="input-group-text bg-white @(hasPasswordError ? "is-invalid border-danger" : "border-start-0")" id="toggle-password" style="cursor: pointer;">
                                 <img src="~/img/icono-ojo.svg" alt="Mostrar contraseña" height="16" id="toggle-password-icon">
                             </span>
+                            @if (hasPasswordError)
+                            {
+                                <div class="invalid-feedback d-block">
+                                    ⚠ @ViewData.ModelState["Password"]!.Errors[0].ErrorMessage
+                                </div>
+                            }
                         </div>
-                        <span asp-validation-for="Password" class="text-danger small"></span>
                     </div>
 
                     @* Enlace "¿Olvidó su contraseña?" *@
@@ -75,26 +92,4 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            var toggleBtn = document.getElementById('toggle-password');
-            var passwordInput = document.getElementById('login-password');
-
-            if (toggleBtn && passwordInput) {
-                toggleBtn.addEventListener('click', function () {
-                    var icon = document.getElementById('toggle-password-icon');
-                    if (passwordInput.type === 'password') {
-                        passwordInput.type = 'text';
-                        icon.src = '/img/icono-ojo-off.svg';
-                        icon.alt = 'Ocultar contraseña';
-                    } else {
-                        passwordInput.type = 'password';
-                        icon.src = '/img/icono-ojo.svg';
-                        icon.alt = 'Mostrar contraseña';
-                    }
-                });
-            }
-
-        });
-    </script>
 }

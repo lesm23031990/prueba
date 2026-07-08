@@ -3,10 +3,10 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using prueba.Data;
 using prueba.Models;
+using prueba.Services;
 
 namespace prueba.Controllers;
 
@@ -14,13 +14,13 @@ public class AccountController : Controller
 {
     private readonly AppDbContext _context;
     private readonly ILogger<AccountController> _logger;
-    private readonly IConfiguration _configuration;
+    private readonly IAuthService _authService;
 
-    public AccountController(AppDbContext context, ILogger<AccountController> logger, IConfiguration configuration)
+    public AccountController(AppDbContext context, ILogger<AccountController> logger, IAuthService authService)
     {
         _context = context;
         _logger = logger;
-        _configuration = configuration;
+        _authService = authService;
     }
 
     [HttpGet]
@@ -57,7 +57,6 @@ public class AccountController : Controller
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel modelo)
     {
         if (!ModelState.IsValid)
@@ -67,29 +66,15 @@ public class AccountController : Controller
 
         try
         {
-            var connectionString = _configuration.GetConnectionString("DefaultConnection");
+            var (exito, mensaje, usuario) = await _authService.LoginAsync(modelo);
 
-            await using var connection = new SqlConnection(connectionString);
-            await connection.OpenAsync();
-
-            const string query = "SELECT Id, Nombre FROM Usuarios WHERE Correo = @Usuario AND Contrasena = @Contrasena";
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@Usuario", modelo.Usuario);
-            command.Parameters.AddWithValue("@Contrasena", modelo.Password);
-
-            await using var reader = await command.ExecuteReaderAsync();
-
-            if (await reader.ReadAsync())
+            if (exito && usuario is not null)
             {
-                var id = reader.GetInt32(0);
-                var nombre = reader.GetString(1);
-
                 var claims = new List<Claim>
                 {
-                    new Claim(ClaimTypes.NameIdentifier, id.ToString()),
-                    new Claim(ClaimTypes.Name, nombre),
-                    new Claim(ClaimTypes.Email, modelo.Usuario)
+                    new Claim(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
+                    new Claim(ClaimTypes.Name, usuario.Nombre),
+                    new Claim(ClaimTypes.Email, usuario.Email)
                 };
 
                 var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
@@ -104,16 +89,27 @@ public class AccountController : Controller
                         ExpiresUtc = DateTime.UtcNow.AddDays(1)
                     });
 
-                _logger.LogInformation("Inicio de sesión exitoso para {Usuario}", modelo.Usuario);
+                _logger.LogInformation("Inicio de sesión exitoso para DNI {Dni}", modelo.Usuario);
                 return RedirectToAction("Index", "Home");
             }
 
-            ModelState.AddModelError("", "Usuario o contraseña incorrectos");
+            if (mensaje.Contains("bloqueado", StringComparison.OrdinalIgnoreCase) ||
+                mensaje.Contains("bloqueo", StringComparison.OrdinalIgnoreCase))
+            {
+                ModelState.AddModelError("", mensaje);
+            }
+            else
+            {
+                _logger.LogWarning("Login fallido para DNI {Dni}. Mensaje del servicio: {Mensaje}", modelo.Usuario, mensaje);
+                ModelState.AddModelError("Usuario", "Usuario incorrecto");
+                ModelState.AddModelError("Password", "Contraseña incorrecta");
+            }
+
             return View(modelo);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error al iniciar sesión para {Usuario}", modelo.Usuario);
+            _logger.LogError(ex, "Error al iniciar sesión para DNI {Dni}", modelo.Usuario);
             ModelState.AddModelError("", "Ocurrió un error al procesar la solicitud. Intenta de nuevo.");
             return View(modelo);
         }

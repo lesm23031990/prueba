@@ -94,11 +94,16 @@ document.addEventListener('DOMContentLoaded', function () {
     // --- Toggle visibilidad de contraseña ---
     const togglePassword = document.getElementById('toggle-password');
     const passwordInput = document.getElementById('login-password');
+    const toggleIcon = document.getElementById('toggle-password-icon');
 
     if (togglePassword && passwordInput) {
         togglePassword.addEventListener('click', function () {
-            const type = passwordInput.type === 'password' ? 'text' : 'password';
-            passwordInput.type = type;
+            const isPassword = passwordInput.type === 'password';
+            passwordInput.type = isPassword ? 'text' : 'password';
+            if (toggleIcon) {
+                toggleIcon.src = isPassword ? '/img/icono-ojo-off.svg' : '/img/icono-ojo.svg';
+                toggleIcon.alt = isPassword ? 'Ocultar contraseña' : 'Mostrar contraseña';
+            }
         });
     }
 
