@@ -6,6 +6,9 @@
 # dotenv files
 .env
 
+# App settings with secrets (keep template in appsettings.json only)
+appsettings.Development.json
+
 # User-specific files
 *.rsuser
 *.suo

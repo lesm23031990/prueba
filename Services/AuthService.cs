@@ -9,13 +9,17 @@ public class AuthService : IAuthService
 {
     private readonly AppDbContext _context;
     private readonly bool _isDevelopment;
+    private readonly IEmailService _emailService;
+    private readonly ILogger<AuthService> _logger;
     private const int MaxIntentosFallidos = 5;
     private int BloqueoMinutos => _isDevelopment ? 1 : 15;
 
-    public AuthService(AppDbContext context, IWebHostEnvironment env)
+    public AuthService(AppDbContext context, IWebHostEnvironment env, IEmailService emailService, ILogger<AuthService> logger)
     {
         _context = context;
         _isDevelopment = env.IsDevelopment();
+        _emailService = emailService;
+        _logger = logger;
     }
 
     public async Task<(bool Exito, string Mensaje, Usuario? Usuario)> LoginAsync(LoginViewModel modelo)
@@ -47,6 +51,24 @@ public class AuthService : IAuthService
             {
                 usuario.BloqueadoHasta = DateTime.UtcNow.AddMinutes(BloqueoMinutos);
                 await _context.SaveChangesAsync();
+
+                var nombre = usuario.Nombre;
+                var email = usuario.Email;
+                var dni = usuario.Dni;
+                var bloqueadoHasta = usuario.BloqueadoHasta.Value;
+
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        await _emailService.EnviarNotificacionBloqueoAsync(nombre, email, dni, bloqueadoHasta);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Error al enviar notificación de bloqueo para DNI {Dni}", dni);
+                    }
+                });
+
                 return (false, $"Demasiados intentos fallidos. Intenta de nuevo en {BloqueoMinutos} minutos.", null);
             }
 
