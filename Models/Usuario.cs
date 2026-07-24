@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace prueba.Models;
+namespace SecureAuth.Models;
 
 public class Usuario
 {

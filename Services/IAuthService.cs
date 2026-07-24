@@ -1,6 +1,6 @@
-using prueba.Models;
+using SecureAuth.Models;
 
-namespace prueba.Services;
+namespace SecureAuth.Services;
 
 public interface IAuthService
 {

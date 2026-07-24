@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Mail;
 
-namespace prueba.Services;
+namespace SecureAuth.Services;
 
 public class EmailService : IEmailService
 {

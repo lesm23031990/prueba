@@ -1,9 +1,9 @@
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
-using prueba.Data;
-using prueba.Models;
+using SecureAuth.Data;
+using SecureAuth.Models;
 
-namespace prueba.Services;
+namespace SecureAuth.Services;
 
 public class AuthService : IAuthService
 {
@@ -52,22 +52,8 @@ public class AuthService : IAuthService
                 usuario.BloqueadoHasta = DateTime.UtcNow.AddMinutes(BloqueoMinutos);
                 await _context.SaveChangesAsync();
 
-                var nombre = usuario.Nombre;
-                var email = usuario.Email;
-                var dni = usuario.Dni;
-                var bloqueadoHasta = usuario.BloqueadoHasta.Value;
-
-                _ = Task.Run(async () =>
-                {
-                    try
-                    {
-                        await _emailService.EnviarNotificacionBloqueoAsync(nombre, email, dni, bloqueadoHasta);
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogError(ex, "Error al enviar notificación de bloqueo para DNI {Dni}", dni);
-                    }
-                });
+                await _emailService.EnviarNotificacionBloqueoAsync(
+                    usuario.Nombre, usuario.Email, usuario.Dni, usuario.BloqueadoHasta.Value);
 
                 return (false, $"Demasiados intentos fallidos. Intenta de nuevo en {BloqueoMinutos} minutos.", null);
             }

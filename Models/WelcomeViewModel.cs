@@ -1,4 +1,4 @@
-namespace prueba.Models;
+namespace SecureAuth.Models;
 
 public class WelcomeViewModel
 {

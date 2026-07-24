@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using prueba.Models;
+using SecureAuth.Models;
 
-namespace prueba.Data;
+namespace SecureAuth.Data;
 
 public class AppDbContext : DbContext
 {

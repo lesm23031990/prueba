@@ -1,4 +1,4 @@
-namespace prueba.Services;
+namespace SecureAuth.Services;
 
 public interface IEmailService
 {

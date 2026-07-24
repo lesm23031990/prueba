@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
-using prueba.Data;
-using prueba.Models;
-using prueba.Services;
+using SecureAuth.Data;
+using SecureAuth.Models;
+using SecureAuth.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 

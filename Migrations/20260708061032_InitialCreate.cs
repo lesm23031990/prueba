@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace prueba.Migrations
+namespace SecureAuth.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration

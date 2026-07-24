@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using prueba.Models;
+using SecureAuth.Models;
 
-namespace prueba.Controllers;
+namespace SecureAuth.Controllers;
 
 [Authorize]
 public class HomeController : Controller

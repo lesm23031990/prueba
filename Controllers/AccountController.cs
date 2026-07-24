@@ -4,11 +4,11 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using prueba.Data;
-using prueba.Models;
-using prueba.Services;
+using SecureAuth.Data;
+using SecureAuth.Models;
+using SecureAuth.Services;
 
-namespace prueba.Controllers;
+namespace SecureAuth.Controllers;
 
 public class AccountController : Controller
 {

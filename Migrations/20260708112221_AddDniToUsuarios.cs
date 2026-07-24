@@ -1,8 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace prueba.Migrations
+namespace SecureAuth.Migrations
 {
     /// <inheritdoc />
     public partial class AddDniToUsuarios : Migration
