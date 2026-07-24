@@ -18,6 +18,8 @@ public class HomeController : Controller
 
     public IActionResult Perfil()
     {
+        ViewBag.Nombre = User.Identity?.Name ?? "Usuario";
+        ViewBag.Email = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
         return View();
     }
 

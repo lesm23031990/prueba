@@ -56,8 +56,8 @@
                             <img src="~/img/icono-user-1.svg" alt="Avatar" width="45" height="45" />
                         </div>
                         <div class="navbar-profile__info d-none d-md-block">
-                            <span class="navbar-profile__name">Osorio Montes, Adriana</span>
-                            <span class="navbar-profile__role">Operador</span>
+                            <span class="navbar-profile__name">@User.Identity?.Name</span>
+                            <span class="navbar-profile__role">@User.FindFirst("Rol")?.Value</span>
                         </div>
                         <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
                             <button type="submit" class="navbar-profile__logout" title="Cerrar sesión">
