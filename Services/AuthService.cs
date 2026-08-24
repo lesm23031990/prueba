@@ -59,7 +59,7 @@ public class AuthService : IAuthService
                 return (false, minutosRestantes > 0
                         ? $"Demasiados intentos fallidos. Intenta de nuevo en {minutosRestantes} minutos."
                         : $"Demasiados intentos fallidos. Intenta de nuevo en {BloqueoSegundos} segundos.",
-                    null);
+                    usuario);
             }
 
             await _context.SaveChangesAsync();

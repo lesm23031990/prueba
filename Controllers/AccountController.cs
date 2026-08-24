@@ -126,9 +126,9 @@ public class AccountController : Controller
 return RedirectToAction("Perfil", "Home");
             }
 
-            if (usuarioDb != null && usuarioDb.BloqueadoHasta > DateTime.UtcNow)
+            if (usuario != null && usuario.BloqueadoHasta > DateTime.UtcNow)
             {
-                HttpContext.Session.SetString("DniBloqueado", modelo.Usuario);
+                HttpContext.Session.SetString("DniBloqueado", usuario.Dni);
                 return RedirectToAction("Bloqueado");
             }
 
@@ -176,6 +176,11 @@ return RedirectToAction("Perfil", "Home");
             {
                 HttpContext.Session.Remove("DniBloqueado");
             }
+        }
+
+        if (ViewData["TiempoRestante"] is not int tiempo || tiempo <= 0)
+        {
+            return RedirectToAction("Login");
         }
 
         return View();
