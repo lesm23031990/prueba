@@ -16,7 +16,7 @@ builder.Services.AddSession(options =>
 });
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(BuildConnectionString(builder.Configuration)));
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -106,3 +106,41 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.Run();
+
+static string BuildConnectionString(IConfiguration config)
+{
+    // Conexión por componentes individuales (recomendada para Render/Neon):
+    // evita problemas al guardar caracteres como '?' y '=' en variables de entorno.
+    var host = config["PGHOST"];
+    if (!string.IsNullOrWhiteSpace(host))
+    {
+        var db = config["PGDATABASE"] ?? "neondb";
+        var user = config["PGUSER"] ?? "postgres";
+        var pass = config["PGPASSWORD"] ?? "";
+        var ssl = config["PGSSLMODE"] ?? "Require";
+        var port = config["PGPORT"] ?? "5432";
+
+        var sb = new Npgsql.NpgsqlConnectionStringBuilder
+        {
+            Host = host,
+            Port = int.TryParse(port, out var p) ? p : 5432,
+            Database = db,
+            Username = user,
+            Password = pass
+        };
+
+        if (ssl.Equals("Disable", StringComparison.OrdinalIgnoreCase))
+        {
+            sb.SslMode = Npgsql.SslMode.Disable;
+        }
+        else
+        {
+            sb.SslMode = Npgsql.SslMode.Require;
+        }
+
+        return sb.ToString();
+    }
+
+    // Ruta por defecto: connection string completa (útil en desarrollo local).
+    return config.GetConnectionString("DefaultConnection") ?? "";
+}
