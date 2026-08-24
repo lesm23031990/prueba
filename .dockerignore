@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+**/*.user
+**/screenshots/
+.vs/
+tests/
+.github/
+.vscode/
+.idea/
+README.md
+instrucciones.md
+verificar.ps1

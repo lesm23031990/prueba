@@ -2,7 +2,7 @@
 
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4)](https://dotnet.microsoft.com/)
 [![ASP.NET Core MVC](https://img.shields.io/badge/ASP.NET%20Core-MVC-512BD4)](https://learn.microsoft.com/en-us/aspnet/core/mvc/)
-[![SQL Server](https://img.shields.io/badge/SQL%20Server-2019-CC2927)](https://www.microsoft.com/sql-server/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1)](https://www.postgresql.org/)
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-5.x-7952B3)](https://getbootstrap.com/)
 [![JavaScript ES6+](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -31,15 +31,15 @@
 |------|-----------|
 | Backend | ASP.NET Core MVC (.NET 10), C# con nullable habilitado |
 | Frontend | Bootstrap 5, CSS3 (BEM), JavaScript ES6+ |
-| Base de datos | SQL Server + Entity Framework Core |
+| Base de datos | PostgreSQL + Entity Framework Core |
 | Autenticación | Cookies + Session |
 | Email | SMTP con redirección configurable en desarrollo |
 
 ## Requisitos
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-- [SQL Server](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) (LocalDB, Express o superior)
-- [Docker](https://www.docker.com/) (opcional, para SQL Server en contenedor)
+- [PostgreSQL](https://www.postgresql.org/download/) (14 o superior)
+- [Docker](https://www.docker.com/) (opcional, para despliegue en Render)
 
 ## Setup rápido
 
@@ -64,6 +64,36 @@ La aplicación crea la base de datos y los usuarios de prueba automáticamente a
 |-----|-----------|--------|-----|
 | 12345678 | Admin123 | Administrador | Admin |
 | 87654321 | July123 | July | Usuario |
+
+## Despliegue en Render (gratis + persistente)
+
+Este proyecto está listo para desplegarse en [Render](https://render.com) usando su
+plan `free`. El repositorio incluye un blueprint (`render.yaml`) que crea el servicio
+web Dockerizado y una base PostgreSQL persistente en **Neon**.
+
+### Opción A — Blueprint (recomendada)
+
+1. Sube el repositorio a GitHub.
+2. En Render: **New → Blueprint** y selecciona el repositorio.
+3. Render detecta `render.yaml`, crea la base PostgreSQL y despliega el servicio.
+4. La connection string se inyecta automáticamente por variable de entorno.
+
+### Opción B — Manual
+
+1. Crea una base **Neon** (https://neon.tech, gratis) y copia su connection string.
+2. En Render: **New → Web Service**, conecta el repositorio, runtime **Docker**.
+3. Variables de entorno:
+
+| Variable | Valor |
+|----------|-------|
+| `ConnectionStrings__DefaultConnection` | Tu connection string de Neon |
+| `ASPNETCORE_ENVIRONMENT` | `Production` |
+| `EmailSettings__Enabled` | `false` |
+
+> ⚠️ La app ejecuta `context.Database.Migrate()` al iniciar: crea las tablas y
+> siembra los usuarios de prueba automáticamente. En el plan gratuito de Render el
+> servicio se detiene tras ~15 min de inactividad y despierta al recibir tráfico
+> (puede tardar unos segundos).
 
 ## Configuración de email
 

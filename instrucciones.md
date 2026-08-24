@@ -6,7 +6,7 @@
 |--------------|--------------------------------------------------------------|
 | Backend      | ASP.NET Core MVC (.NET 10), C# con nullable habilitado       |
 | Frontend     | HTML5, CSS3, Bootstrap 5 (clases nativas), JavaScript ES6+   |
-| Base de datos| SQL Server LocalDB / Express, ADO.NET o Entity Framework Core |
+| Base de datos| PostgreSQL, Entity Framework Core (proveedor Npgsql) |
 | Autenticación| Cookies + Session (ASP.NET Core Identity es opcional)        |
 
 ## Objetivo principal

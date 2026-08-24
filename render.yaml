@@ -1,0 +1,24 @@
+databases:
+  - name: secureauth-db
+    plan: free
+    databaseName: secureauth
+    user: secureauth
+    region: oregon
+
+services:
+  - type: web
+    name: secureauth
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: ConnectionStrings__DefaultConnection
+        fromDatabase:
+          name: secureauth-db
+          property: connectionString
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: EmailSettings__Enabled
+        value: "false"
+    healthCheckPath: /Home/Perfil
