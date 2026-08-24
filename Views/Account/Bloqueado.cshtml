@@ -2,7 +2,6 @@
     ViewData["Title"] = "Cuenta bloqueada";
     Layout = "_LayoutLogin";
     int? tiempoRestante = ViewData["TiempoRestante"] as int?;
-    bool isDev = ViewData["IsDevelopment"] as bool? == true;
 }
 
 <div class="d-flex flex-column justify-content-center align-items-center w-100" style="min-height: inherit;">
@@ -21,10 +20,11 @@
 
                 <p class="mb-4 px-2" style="color: #4B5563; font-size: 0.9rem; line-height: 1.6;">
                     Has excedido el número máximo de intentos fallidos (5). Por seguridad,
-                    tu cuenta ha sido bloqueada durante 15 minutos. Intenta nuevamente más tarde.
+                    tu cuenta ha sido bloqueada temporalmente. Intenta nuevamente cuando finalice
+                    el tiempo restante.
                 </p>
 
-                @if (tiempoRestante.HasValue && tiempoRestante.Value > 0 && isDev)
+                @if (tiempoRestante.HasValue && tiempoRestante.Value > 0)
                 {
                 <div class="mb-0">
                     <div class="d-flex align-items-center justify-content-center gap-2" style="color: #6B7280; font-size: 0.85rem;">
@@ -44,7 +44,7 @@
 
 </div>
 
-@if (tiempoRestante.HasValue && tiempoRestante.Value > 0 && isDev)
+@if (tiempoRestante.HasValue && tiempoRestante.Value > 0)
 {
 @section Scripts {
 <script>

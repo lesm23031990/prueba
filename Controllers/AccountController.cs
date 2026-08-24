@@ -84,25 +84,7 @@ public class AccountController : Controller
             return View(modelo);
         }
 
-        string sessionKey = $"LoginAttempts_{modelo.Usuario}";
-        int? sessionAttempts = HttpContext.Session.GetInt32(sessionKey);
-
         var usuarioDb = await _context.Usuarios.FirstOrDefaultAsync(u => u.Dni == modelo.Usuario);
-
-        int intentos;
-        if (sessionAttempts.HasValue)
-        {
-            intentos = sessionAttempts.Value;
-        }
-        else if (usuarioDb?.IntentosFallidos > 0)
-        {
-            intentos = usuarioDb.IntentosFallidos;
-            HttpContext.Session.SetInt32(sessionKey, intentos);
-        }
-        else
-        {
-            intentos = 0;
-        }
 
         if (usuarioDb?.BloqueadoHasta > DateTime.UtcNow)
         {
@@ -110,24 +92,7 @@ public class AccountController : Controller
             return RedirectToAction("Bloqueado");
         }
 
-        if (intentos >= 5)
-        {
-            if (usuarioDb?.BloqueadoHasta > DateTime.UtcNow)
-            {
-                HttpContext.Session.SetString("DniBloqueado", modelo.Usuario);
-                return RedirectToAction("Bloqueado");
-            }
-
-            HttpContext.Session.Remove(sessionKey);
-            intentos = 0;
-
-            if (usuarioDb != null && usuarioDb.IntentosFallidos >= 5)
-            {
-                usuarioDb.IntentosFallidos = 0;
-                usuarioDb.BloqueadoHasta = null;
-                await _context.SaveChangesAsync();
-            }
-        }
+        var intentos = usuarioDb?.IntentosFallidos ?? 0;
 
         try
         {
@@ -135,7 +100,6 @@ public class AccountController : Controller
 
             if (exito && usuario is not null)
             {
-                HttpContext.Session.Remove(sessionKey);
                 HttpContext.Session.Remove("DniBloqueado");
 
                 var claims = new List<Claim>
@@ -162,14 +126,13 @@ public class AccountController : Controller
 return RedirectToAction("Perfil", "Home");
             }
 
-            intentos++;
-            HttpContext.Session.SetInt32(sessionKey, intentos);
-
-            if (intentos >= 5)
+            if (usuarioDb != null && usuarioDb.BloqueadoHasta > DateTime.UtcNow)
             {
                 HttpContext.Session.SetString("DniBloqueado", modelo.Usuario);
                 return RedirectToAction("Bloqueado");
             }
+
+            intentos = (usuarioDb?.IntentosFallidos ?? 0) + 1;
 
             if (intentos == 3)
             {

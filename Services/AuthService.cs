@@ -12,7 +12,7 @@ public class AuthService : IAuthService
     private readonly IEmailService _emailService;
     private readonly ILogger<AuthService> _logger;
     private const int MaxIntentosFallidos = 5;
-    private int BloqueoMinutos => _isDevelopment ? 1 : 15;
+    private int BloqueoSegundos => _isDevelopment ? 30 : 900; // dev: 30s para probar | prod: 15 min
 
     public AuthService(AppDbContext context, IWebHostEnvironment env, IEmailService emailService, ILogger<AuthService> logger)
     {
@@ -49,13 +49,17 @@ public class AuthService : IAuthService
 
             if (usuario.IntentosFallidos >= MaxIntentosFallidos)
             {
-                usuario.BloqueadoHasta = DateTime.UtcNow.AddMinutes(BloqueoMinutos);
+                usuario.BloqueadoHasta = DateTime.UtcNow.AddSeconds(BloqueoSegundos);
                 await _context.SaveChangesAsync();
 
                 await _emailService.EnviarNotificacionBloqueoAsync(
                     usuario.Nombre, usuario.Email, usuario.Dni, usuario.BloqueadoHasta.Value);
 
-                return (false, $"Demasiados intentos fallidos. Intenta de nuevo en {BloqueoMinutos} minutos.", null);
+                var minutosRestantes = (int)Math.Round(BloqueoSegundos / 60m);
+                return (false, minutosRestantes > 0
+                        ? $"Demasiados intentos fallidos. Intenta de nuevo en {minutosRestantes} minutos."
+                        : $"Demasiados intentos fallidos. Intenta de nuevo en {BloqueoSegundos} segundos.",
+                    null);
             }
 
             await _context.SaveChangesAsync();
